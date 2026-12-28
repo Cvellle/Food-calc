@@ -1,7 +1,6 @@
 import {NextRequest, NextResponse} from 'next/server';
-import {eq} from 'drizzle-orm';
-import {db} from '@/lib/db';
-import {meals} from '@/lib/db/schema';
+import {updateMealScoreSchema} from '@/lib/features/meals/schemas';
+import {updateMealScore} from '@/services/meals.service';
 
 export async function PATCH(
   req: NextRequest,
@@ -14,17 +13,21 @@ export async function PATCH(
     return NextResponse.json({error: 'Invalid meal id'}, {status: 400});
   }
 
+  const body = updateMealScoreSchema.safeParse(
+    await req.json().catch(() => null)
+  );
+  if (!body.success) {
+    return NextResponse.json({error: 'Invalid score'}, {status: 400});
+  }
+
   try {
-    const {score} = await req.json();
-
-    const [meal] = await db
-      .update(meals)
-      .set({health_score: String(score)})
-      .where(eq(meals.id, mealId))
-      .returning();
-
+    const meal = await updateMealScore(mealId, body.data.score);
+    if (!meal) {
+      return NextResponse.json({error: 'Meal not found'}, {status: 404});
+    }
     return NextResponse.json(meal);
-  } catch {
+  } catch (err) {
+    console.error('[PATCH /api/meals/:id/score]', err);
     return NextResponse.json({error: 'Failed to update score'}, {status: 500});
   }
 }

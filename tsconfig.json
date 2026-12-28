@@ -1,12 +1,8 @@
 {
   "compilerOptions": {
     "allowArbitraryExtensions": true,
-    "target": "es5",
-    "lib": [
-      "dom",
-      "dom.iterable",
-      "esnext"
-    ],
+    "target": "es6",
+    "lib": ["dom", "dom.iterable", "esnext"],
     "strict": true,
     "allowJs": true,
     "skipLibCheck": true,
@@ -24,9 +20,7 @@
       }
     ],
     "paths": {
-      "@/*": [
-        "./src/*"
-      ]
+      "@/*": ["./src/*"]
     },
     // See https://github.com/amannn/next-intl/pull/1509
     "declaration": true
@@ -39,7 +33,5 @@
     ".next/dev/types/**/*.ts",
     "src/app/[locale]/DailyMealsList.tx"
   ],
-  "exclude": [
-    "node_modules"
-  ]
+  "exclude": ["node_modules"]
 }

@@ -61,6 +61,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/lodash": "^4.17.5",
     "@types/mdx": "^2.0.13",
+    "@types/next": "^8.0.7",
     "@types/node": "^20.14.5",
     "@types/react": "^19.2.0",
     "autoprefixer": "^10.4.22",

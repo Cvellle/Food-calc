@@ -81,6 +81,13 @@ Do not introduce TanStack Query or Zustand.
 
 Avoid duplicating RTK Query data in traditional Redux slices.
 
+## RTK Query
+
+- Client data fetching stays in RTK Query. Its endpoints call /api/... routes.
+- Don't replace RTK Query hooks with manual fetch calls.
+- Keep existing cache tags, invalidation and cache settings.
+- Don't copy RTK Query data into Redux slices.
+
 ## API integration
 
 - Keep API request logic separate from components.

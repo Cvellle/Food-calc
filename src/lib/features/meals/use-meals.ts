@@ -2,14 +2,20 @@
 
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {mealsKeys} from './meals-keys';
-import {getMeals, getMealById, createMeal, updateMealScore} from './meals-actions';
+import {
+  fetchMeals,
+  fetchMealById,
+  createMeal,
+  updateMealScore
+} from './meals-api';
+import type {CreateMealInput} from './schemas';
 import {STALE_TIMES, GC_TIMES} from '@/lib/query-config';
 import {runPrediction} from '@/lib/nutrition/runPrediction';
 
 export function useMeals() {
   return useQuery({
     queryKey: mealsKeys.lists(),
-    queryFn: () => getMeals(),
+    queryFn: fetchMeals,
     staleTime: STALE_TIMES.standard,
     gcTime: GC_TIMES.standard
   });
@@ -18,7 +24,7 @@ export function useMeals() {
 export function useMealById(id: number | string) {
   return useQuery({
     queryKey: mealsKeys.detail(id),
-    queryFn: () => getMealById(Number(id)),
+    queryFn: () => fetchMealById(Number(id)),
     staleTime: STALE_TIMES.standard,
     gcTime: GC_TIMES.standard,
     enabled: !!id
@@ -29,10 +35,7 @@ export function useCreateMeal() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (payload: {
-      name: string;
-      items: {itemId: number; quantity: number; measurement?: string}[];
-    }) => {
+    mutationFn: async (payload: CreateMealInput) => {
       const meal = await createMeal(payload);
 
       // TensorFlow health score

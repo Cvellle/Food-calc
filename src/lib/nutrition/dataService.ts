@@ -1,14 +1,8 @@
-import {endpoint} from '../../../config/endpoint';
-
-export interface Nutrient {
-  nutrient: string;
-  unit: string;
-  total: number;
-}
+import {fetchMealById} from '@/lib/features/meals/meals-api';
+import type {Nutrient} from './types';
 
 export async function fetchAllNutrients(mealId: number): Promise<Nutrient[]> {
-  const res = await fetch(`${endpoint}/meals/${mealId}`);
-  if (!res.ok) throw new Error('Failed to fetch nutrients');
-  const data: any = await res.json();
-  return data.nutrients;
+  const meal = await fetchMealById(mealId);
+  if (!meal) throw new Error('Failed to fetch nutrients');
+  return meal.nutrients;
 }

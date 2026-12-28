@@ -1,29 +1,16 @@
-import {cookies} from 'next/headers';
-import {NextResponse} from 'next/server';
-import {eq} from 'drizzle-orm';
-import {verifyRefreshToken} from '@/lib/auth/jwt';
-import {db} from '@/lib/db';
-import {users} from '@/lib/db/schema';
+import {NextRequest, NextResponse} from 'next/server';
+import {clearAuthCookies, getRefreshToken} from '@/lib/auth/cookies';
+import {isSameOrigin} from '@/lib/auth/is-same-origin';
+import {logout} from '@/services/auth.service';
 
-export async function POST() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get('refreshToken')?.value;
-
-  if (token) {
-    try {
-      const payload = verifyRefreshToken(token);
-      await db
-        .update(users)
-        .set({refresh_token: null})
-        .where(eq(users.id, payload.sub))
-        .catch(() => null);
-    } catch {
-      // ignore invalid token on logout
-    }
+export async function POST(req: NextRequest) {
+  if (!isSameOrigin(req)) {
+    return NextResponse.json({error: 'Forbidden'}, {status: 403});
   }
 
-  cookieStore.delete('accessToken');
-  cookieStore.delete('refreshToken');
+  const token = await getRefreshToken();
+  if (token) await logout(token);
 
+  await clearAuthCookies();
   return NextResponse.json({success: true});
 }

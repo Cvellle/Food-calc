@@ -6,26 +6,26 @@ import {AuthCard} from '@/components/AuthCard';
 import {Input} from '@/components/Input';
 import {Button} from '@/components/Button';
 import Link from 'next/link';
-import {registerAction} from '@/lib/features/auth/auth-actions';
+import {useRegister} from '@/lib/features/auth/use-auth';
 
 export default function RegisterPage() {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
+  const registerMutation = useRegister();
+  const loading = registerMutation.isPending;
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setLoading(true);
     setError('');
 
     try {
       const form = new FormData(e.currentTarget);
-      const result = await registerAction(
-        form.get('name') as string,
-        form.get('email') as string,
-        form.get('password') as string
-      );
+      const result = await registerMutation.mutateAsync({
+        name: form.get('name') as string,
+        email: form.get('email') as string,
+        password: form.get('password') as string
+      });
 
       if (!result.success) {
         setError(result.error ?? 'Registration failed');
@@ -36,8 +36,6 @@ export default function RegisterPage() {
       setTimeout(() => router.push('/login'), 2000);
     } catch {
       setError('Unexpected error. Please try again.');
-    } finally {
-      setLoading(false);
     }
   }
 

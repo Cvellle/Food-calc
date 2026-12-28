@@ -2,7 +2,7 @@
 
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {dailyMealsKeys} from './daily-meals-keys';
-import {getMealById} from '@/lib/features/meals/meals-actions';
+import {fetchMealById} from '@/lib/features/meals/meals-api';
 import type {MealResponse} from '@/lib/nutrition/types';
 
 export function useDailyMeals() {
@@ -41,7 +41,7 @@ export function useAddMealToDay() {
 
   return useMutation({
     mutationFn: async ({mealId, date}: {mealId: string; date: string}) => {
-      const meal = await getMealById(Number(mealId));
+      const meal = await fetchMealById(Number(mealId));
       if (!meal) throw new Error('Meal not found');
       return {...meal, date} as MealResponse;
     },
