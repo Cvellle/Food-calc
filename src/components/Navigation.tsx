@@ -5,6 +5,7 @@ import Link from 'next/link';
 import LocaleSwitcher from './LocaleSwitcher';
 import {useTranslations} from 'next-intl';
 import {useCurrentUser, useLogout} from '@/lib/features/auth/use-auth';
+import type {CurrentUser} from '@/lib/features/auth/types';
 
 type NavLink = {type: 'link'; label: string; href: string};
 type NavDropdown = {
@@ -14,12 +15,17 @@ type NavDropdown = {
 };
 export type NavItem = NavLink | NavDropdown;
 
-export default function Navbar() {
+type Props = {
+  /** Undefined when the server could not determine the user. */
+  initialUser?: CurrentUser | null;
+};
+
+export default function Navbar({initialUser}: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const {data: currentUser} = useCurrentUser();
+  const {data: currentUser, isPending} = useCurrentUser(initialUser);
   const logoutMutation = useLogout();
   const isAuthenticated = !!currentUser;
 
@@ -40,9 +46,8 @@ export default function Navbar() {
     return () => document.removeEventListener('mousedown', handleClick);
   }, []);
 
-  const handleLogout = async () => {
-    await logoutMutation.mutateAsync();
-    setMobileOpen(false);
+  const handleLogout = () => {
+    logoutMutation.mutate(undefined, {onSuccess: () => setMobileOpen(false)});
   };
 
   const UserAvatar = () => (
@@ -91,7 +96,7 @@ export default function Navbar() {
 
           <div className="h-6 w-px bg-gray-200 mx-2" />
 
-          {!isAuthenticated ? (
+          {isPending ? null : !isAuthenticated ? (
             <div className="flex items-center gap-4">
               <Link
                 href={'/register'}
@@ -111,6 +116,7 @@ export default function Navbar() {
               <UserAvatar />
               <button
                 onClick={handleLogout}
+                disabled={logoutMutation.isPending}
                 className="cursor-pointer flex items-center gap-1.5 text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-1.5 rounded-lg transition-colors"
               >
                 <svg
@@ -192,7 +198,7 @@ export default function Navbar() {
             ))}
 
             <div className="pt-4 border-t border-gray-100 flex flex-col gap-4">
-              {!isAuthenticated ? (
+              {isPending ? null : !isAuthenticated ? (
                 <>
                   <Link
                     href="/register"
@@ -212,6 +218,7 @@ export default function Navbar() {
               ) : (
                 <button
                   onClick={handleLogout}
+                  disabled={logoutMutation.isPending}
                   className="text-left flex items-center gap-1.5 text-red-600 font-medium"
                 >
                   <svg

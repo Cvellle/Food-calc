@@ -79,7 +79,7 @@ describe('auth routes', () => {
       maxAge: 900
     });
     expect(mockJar.get('refreshToken')?.options.maxAge).toBe(604800);
-    expect(mocked.updateRefreshToken).toHaveBeenCalledWith(
+    expect(mocked.saveRefreshToken).toHaveBeenCalledWith(
       1,
       mockJar.get('refreshToken')?.value
     );
@@ -111,7 +111,7 @@ describe('auth routes', () => {
 
   it('does not log query parameters when the database fails', async () => {
     const log = jest.spyOn(console, 'error').mockImplementation(() => {});
-    mocked.updateRefreshToken.mockRejectedValue(
+    mocked.saveRefreshToken.mockRejectedValue(
       new DrizzleQueryError('update', ['token-value'], new Error('db down'))
     );
 
@@ -154,9 +154,47 @@ describe('auth routes', () => {
     expect((await routes.refresh()).status).toBe(200);
     expect((await routes.me()).status).toBe(200);
 
+    const refreshToken = mockJar.get('refreshToken')?.value;
     expect((await routes.logout(post())).status).toBe(200);
-    expect(mocked.updateRefreshToken).toHaveBeenLastCalledWith(1, null);
+    expect(mocked.clearRefreshToken).toHaveBeenCalledWith(1, refreshToken);
     expect(mockJar.size).toBe(0);
+  });
+
+  it('clears the cookies on logout even when the database fails', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await routes.login(post(credentials));
+    mocked.clearRefreshToken.mockRejectedValue(new Error('db down'));
+
+    const res = await routes.logout(post());
+
+    expect(res.status).toBe(200);
+    expect(mockJar.size).toBe(0);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it('does not report a database failure as logged out', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    await routes.login(post(credentials));
+    mocked.findUserProfileById.mockRejectedValue(new Error('db down'));
+    mocked.hasRefreshToken.mockRejectedValue(new Error('db down'));
+
+    expect((await routes.me()).status).toBe(500);
+    expect((await routes.refresh()).status).toBe(500);
+    log.mockRestore();
+  });
+
+  it('finds the user for server rendering after the access token expires', async () => {
+    const {getSessionUser} = await import('@/services/auth.service');
+    mocked.findUserProfileById.mockResolvedValue(user);
+    mocked.hasRefreshToken.mockResolvedValueOnce(true).mockResolvedValue(false);
+    await routes.login(post(credentials));
+    const refreshToken = mockJar.get('refreshToken')?.value;
+
+    expect(await getSessionUser('expired', refreshToken)).toBe(user);
+    // Revoked
+    expect(await getSessionUser('expired', refreshToken)).toBeNull();
+    expect(await getSessionUser(undefined, undefined)).toBeNull();
   });
 
   it('rejects a revoked refresh token', async () => {

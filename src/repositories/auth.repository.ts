@@ -48,12 +48,24 @@ export async function insertUser(values: {
   return user;
 }
 
-export async function updateRefreshToken(
+export async function saveRefreshToken(
   userId: number,
-  refreshToken: string | null
+  refreshToken: string
 ): Promise<void> {
   await db
     .update(users)
     .set({refresh_token: refreshToken})
     .where(eq(users.id, userId));
+}
+
+/** Clears the token only if it is still the stored one, so an old session
+ * can't end a newer one. */
+export async function clearRefreshToken(
+  userId: number,
+  refreshToken: string
+): Promise<void> {
+  await db
+    .update(users)
+    .set({refresh_token: null})
+    .where(and(eq(users.id, userId), eq(users.refresh_token, refreshToken)));
 }

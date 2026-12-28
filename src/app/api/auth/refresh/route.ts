@@ -1,5 +1,6 @@
 import {NextResponse} from 'next/server';
 import {getRefreshToken, setAccessToken} from '@/lib/auth/cookies';
+import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import {refreshAccessToken} from '@/services/auth.service';
 
 export async function POST() {
@@ -19,7 +20,11 @@ export async function POST() {
 
     await setAccessToken(accessToken);
     return NextResponse.json({success: true});
-  } catch {
-    return NextResponse.json({error: 'Unauthorized'}, {status: 401});
+  } catch (err) {
+    console.error('[POST /api/auth/refresh]', safeErrorMessage(err));
+    return NextResponse.json(
+      {error: 'Failed to refresh session'},
+      {status: 500}
+    );
   }
 }

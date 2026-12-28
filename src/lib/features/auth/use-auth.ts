@@ -6,11 +6,15 @@ import {fetchCurrentUser, login, logout, register} from './auth-api';
 import type {CurrentUser} from './types';
 import {STALE_TIMES, GC_TIMES} from '@/lib/query-config';
 
-export function useCurrentUser() {
-  return useQuery({
+/** Pass the user found during server rendering to avoid a logged-out flash. */
+export function useCurrentUser(initialUser?: CurrentUser | null) {
+  return useQuery<CurrentUser | null>({
     queryKey: authKeys.currentUser(),
-    queryFn: fetchCurrentUser,
-    staleTime: STALE_TIMES.fresh,
+    queryFn: ({signal}) => fetchCurrentUser({signal}),
+    initialData: initialUser,
+    // A known guest stays one until login invalidates this query
+    staleTime: (query) =>
+      query.state.data === null ? Infinity : STALE_TIMES.fresh,
     gcTime: GC_TIMES.fresh
   });
 }
@@ -37,6 +41,8 @@ export function useLogout() {
 
   return useMutation({
     mutationFn: logout,
+    // A running user request must not restore the user after logout
+    onMutate: () => queryClient.cancelQueries({queryKey: authKeys.currentUser()}),
     onSuccess: () => {
       queryClient.setQueryData<CurrentUser | null>(authKeys.currentUser(), null);
     }

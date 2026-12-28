@@ -10,6 +10,10 @@ import {
 } from 'next-intl/server';
 import {routing} from '@/i18n/routing';
 import Navigation from '../../components/Navigation';
+import {getAccessToken, getRefreshToken} from '@/lib/auth/cookies';
+import {safeErrorMessage} from '@/lib/db/safe-error-message';
+import type {CurrentUser} from '@/lib/features/auth/types';
+import {getSessionUser} from '@/services/auth.service';
 
 const inter = Inter({subsets: ['latin']});
 
@@ -40,6 +44,18 @@ export async function generateMetadata(
   };
 }
 
+// Undefined means the lookup failed, so the client should try again
+async function loadInitialUser(): Promise<CurrentUser | null | undefined> {
+  const accessToken = await getAccessToken();
+  const refreshToken = await getRefreshToken();
+  try {
+    return await getSessionUser(accessToken, refreshToken);
+  } catch (err) {
+    console.error('[LocaleLayout] user lookup failed:', safeErrorMessage(err));
+    return undefined;
+  }
+}
+
 export default async function LocaleLayout({
   children,
   params
@@ -50,6 +66,8 @@ export default async function LocaleLayout({
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
+
+  const initialUser = await loadInitialUser();
 
   return (
     <html className={inter.className} lang={locale}>
@@ -62,7 +80,7 @@ export default async function LocaleLayout({
           }}
         >
           <NextIntlClientProvider>
-            <Navigation />
+            <Navigation initialUser={initialUser} />
             {children}
           </NextIntlClientProvider>
         </div>

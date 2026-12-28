@@ -3,16 +3,18 @@ import {
   signAccessToken,
   signRefreshToken,
   verifyAccessToken,
-  verifyRefreshToken
+  verifyRefreshToken,
+  type TokenPayload
 } from '@/lib/auth/jwt';
 import type {LoginInput, RegisterInput} from '@/lib/features/auth/schemas';
 import type {AuthUser, CurrentUser} from '@/lib/features/auth/types';
 import {
+  clearRefreshToken,
   findUserByEmail,
   findUserProfileById,
   hasRefreshToken,
   insertUser,
-  updateRefreshToken,
+  saveRefreshToken,
   type UserRow
 } from '@/repositories/auth.repository';
 
@@ -37,7 +39,7 @@ export async function login({
   const payload = {sub: user.id, email: user.email};
   const accessToken = signAccessToken(payload);
   const refreshToken = signRefreshToken(payload);
-  await updateRefreshToken(user.id, refreshToken);
+  await saveRefreshToken(user.id, refreshToken);
 
   return {user: toAuthUser(user), accessToken, refreshToken};
 }
@@ -54,28 +56,59 @@ export async function register({
   return toAuthUser(await insertUser({name, email, password: hashed}));
 }
 
-/** Throws when the token is invalid; returns null when the user is gone. */
+// Keeps an invalid token (null) distinct from a database error (throws)
+function verifyOrNull(
+  verify: (token: string) => TokenPayload,
+  token: string | undefined
+): TokenPayload | null {
+  if (!token) return null;
+  try {
+    return verify(token);
+  } catch {
+    return null;
+  }
+}
+
+/** Returns null when the token is invalid or the user is gone. */
 export async function getCurrentUser(
-  accessToken: string
+  accessToken: string | undefined
 ): Promise<CurrentUser | null> {
-  const payload = verifyAccessToken(accessToken);
+  const payload = verifyOrNull(verifyAccessToken, accessToken);
+  if (!payload) return null;
   return (await findUserProfileById(payload.sub)) ?? null;
 }
 
-/** Throws when the token is invalid; returns null when it was revoked. */
+/**
+ * For server rendering, where cookies can't be written: an expired access
+ * token still counts as logged in while the refresh token is valid. The client
+ * then renews the access token.
+ */
+export async function getSessionUser(
+  accessToken: string | undefined,
+  refreshToken: string | undefined
+): Promise<CurrentUser | null> {
+  const user = await getCurrentUser(accessToken);
+  if (user || !refreshToken) return user;
+
+  const payload = verifyOrNull(verifyRefreshToken, refreshToken);
+  if (!payload || !(await hasRefreshToken(payload.sub, refreshToken))) {
+    return null;
+  }
+  return (await findUserProfileById(payload.sub)) ?? null;
+}
+
+/** Returns null when the token is invalid, expired or revoked. */
 export async function refreshAccessToken(
   refreshToken: string
 ): Promise<string | null> {
-  const {sub, email} = verifyRefreshToken(refreshToken);
-  if (!(await hasRefreshToken(sub, refreshToken))) return null;
-  return signAccessToken({sub, email});
+  const payload = verifyOrNull(verifyRefreshToken, refreshToken);
+  if (!payload || !(await hasRefreshToken(payload.sub, refreshToken))) {
+    return null;
+  }
+  return signAccessToken({sub: payload.sub, email: payload.email});
 }
 
 export async function logout(refreshToken: string): Promise<void> {
-  try {
-    const payload = verifyRefreshToken(refreshToken);
-    await updateRefreshToken(payload.sub, null);
-  } catch {
-    // Logout always succeeds, even with an invalid token
-  }
+  const payload = verifyOrNull(verifyRefreshToken, refreshToken);
+  if (payload) await clearRefreshToken(payload.sub, refreshToken);
 }

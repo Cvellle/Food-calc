@@ -23,10 +23,24 @@ export function register(input: RegisterInput): Promise<AuthResult> {
   return postCredentials('/api/auth/register', input);
 }
 
-/** Returns null for guests. */
-export async function fetchCurrentUser(): Promise<CurrentUser | null> {
-  const res = await fetch('/api/auth/me', {cache: 'no-store'});
-  if (res.status === 401 || res.status === 404) return null;
+/**
+ * Returns null for guests. If the access token has expired, renews it with the
+ * refresh token and tries once more.
+ */
+export async function fetchCurrentUser({
+  signal
+}: {signal?: AbortSignal} = {}): Promise<CurrentUser | null> {
+  const fetchMe = () => fetch('/api/auth/me', {cache: 'no-store', signal});
+
+  let res = await fetchMe();
+  if (res.status === 401) {
+    const refresh = await fetch('/api/auth/refresh', {method: 'POST', signal});
+    if (refresh.status === 401) return null;
+    if (!refresh.ok) throw new Error('Failed to refresh session');
+    res = await fetchMe();
+  }
+
+  if (res.status === 401) return null;
   if (!res.ok) throw new Error('Failed to fetch current user');
   return res.json();
 }
