@@ -1,4 +1,4 @@
-import {eq} from 'drizzle-orm';
+import {eq, sql} from 'drizzle-orm';
 import {db} from '@/lib/db';
 import {
   itemNutrients,
@@ -9,8 +9,7 @@ import {
 } from '@/lib/db/schema';
 
 export type MealRow = typeof meals.$inferSelect;
-export type MealItemRow = typeof mealItems.$inferSelect;
-export type NewMealItem = typeof mealItems.$inferInsert;
+export type NewMealItem = Omit<typeof mealItems.$inferInsert, 'id' | 'meal_id'>;
 
 export async function findMealsWithItemNames() {
   return db
@@ -49,15 +48,22 @@ export async function findMealItemsWithNutrients(mealId: number) {
     .where(eq(mealItems.meal_id, mealId));
 }
 
-export async function insertMeal(name: string): Promise<MealRow> {
-  const [meal] = await db.insert(meals).values({name}).returning();
-  return meal;
-}
-
-export async function insertMealItems(
+/**
+ * Saves the meal and its items in one transaction, so a failed item insert
+ * can't leave an empty meal behind.
+ */
+export async function insertMealWithItems(
+  name: string,
   rows: NewMealItem[]
-): Promise<MealItemRow[]> {
-  return db.insert(mealItems).values(rows).returning();
+): Promise<MealRow> {
+  // A batch can't read the first query's result, so take the id it generated
+  const mealId = sql`currval(pg_get_serial_sequence('meals', 'id'))`;
+
+  const [[meal]] = await db.batch([
+    db.insert(meals).values({name}).returning(),
+    db.insert(mealItems).values(rows.map((row) => ({...row, meal_id: mealId})))
+  ]);
+  return meal;
 }
 
 export async function updateHealthScore(

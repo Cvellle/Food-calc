@@ -1,9 +1,7 @@
 /** @jest-environment node */
-import {findItemsByIds} from '@/repositories/items.repository';
 import * as repository from '@/repositories/meals.repository';
 import {createMeal, getMealById, getMeals} from './meals.service';
 
-jest.mock('@/repositories/items.repository');
 jest.mock('@/repositories/meals.repository');
 
 const mocked = jest.mocked(repository);
@@ -57,32 +55,17 @@ describe('meals service', () => {
   });
 
   it('saves a meal with its items, defaulting to grams', async () => {
-    const item = {
-      id: 9,
-      meal_id: 7,
-      item_id: 3,
-      quantity: '50',
-      measurement: 'grams'
-    };
-    mocked.insertMeal.mockResolvedValue({
-      id: 7,
-      name: 'Soup',
-      health_score: null
-    });
-    mocked.insertMealItems.mockResolvedValue([item]);
-    jest
-      .mocked(findItemsByIds)
-      .mockResolvedValue([{id: 3, name: 'corn', category: 'veg'}]);
+    const meal = {id: 7, name: 'Soup', health_score: null};
+    mocked.insertMealWithItems.mockResolvedValue(meal);
 
     const result = await createMeal({
       name: 'Soup',
       items: [{itemId: 3, quantity: 50}]
     });
 
-    expect(mocked.insertMealItems).toHaveBeenCalledWith([
-      {meal_id: 7, item_id: 3, quantity: '50', measurement: 'grams'}
+    expect(mocked.insertMealWithItems).toHaveBeenCalledWith('Soup', [
+      {item_id: 3, quantity: '50', measurement: 'grams'}
     ]);
-    expect(result.id).toBe(7);
-    expect(result.meal_items[0].items?.name).toBe('corn');
+    expect(result).toEqual(meal);
   });
 });

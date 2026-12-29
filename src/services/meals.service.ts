@@ -1,13 +1,11 @@
 import type {CreateMealInput} from '@/lib/features/meals/schemas';
 import type {MealDetails, MealListItem} from '@/lib/features/meals/types';
 import type {MealItem, Nutrient} from '@/lib/nutrition/types';
-import {findItemsByIds} from '@/repositories/items.repository';
 import {
   findMealById,
   findMealItemsWithNutrients,
   findMealsWithItemNames,
-  insertMeal,
-  insertMealItems,
+  insertMealWithItems,
   updateHealthScore,
   type MealRow
 } from '@/repositories/meals.repository';
@@ -81,30 +79,15 @@ export async function getMealById(mealId: number): Promise<MealDetails | null> {
   };
 }
 
-export async function createMeal(input: CreateMealInput) {
-  const meal = await insertMeal(input.name);
-
-  const insertedItems = await insertMealItems(
+export async function createMeal(input: CreateMealInput): Promise<MealRow> {
+  return insertMealWithItems(
+    input.name,
     input.items.map((item) => ({
-      meal_id: meal.id,
       item_id: item.itemId,
       quantity: String(item.quantity),
       measurement: item.measurement ?? 'grams'
     }))
   );
-
-  const itemRows = await findItemsByIds(
-    insertedItems.map((item) => item.item_id)
-  );
-  const itemsById = new Map(itemRows.map((item) => [item.id, item]));
-
-  return {
-    ...meal,
-    meal_items: insertedItems.map((item) => ({
-      ...item,
-      items: itemsById.get(item.item_id)
-    }))
-  };
 }
 
 export async function updateMealScore(
