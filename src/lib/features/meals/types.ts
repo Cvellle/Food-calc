@@ -5,6 +5,8 @@ export interface MealListItem {
   name: string;
   date: Date | undefined;
   ingredients_preview: string;
+  /** Owned by the current user; always false for guests. */
+  is_mine: boolean;
 }
 
 export interface MealDetails {

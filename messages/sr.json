@@ -41,7 +41,9 @@
         "client": "Klijentska stranica",
         "home": "Početna",
         "nested": "Ugnježdena stranica",
-        "newsArticle": "Novinski članak #{articleId}"
+        "newsArticle": "Novinski članak #{articleId}",
+        "myMeals": "Moji obroci",
+        "myProfile": "Moj profil"
     },
     "Nested": {
         "description": "Ovo je ugnježdena stranica.",
@@ -62,5 +64,44 @@
     "ZodFormExample": {
         "task": "Unesite zadatak",
         "taskEmpty": "Molimo unesite zadatak."
+    },
+    "DailyMeals": {
+        "title": "Dnevni obroci",
+        "total": "Ukupni nutrijenti",
+        "added": "Obrok je dodat za {date}.",
+        "addError": "Obrok nije dodat. Pokušajte ponovo.",
+        "removeError": "Obrok nije uklonjen. Pokušajte ponovo.",
+        "loadError": "Dnevni obroci nisu učitani.",
+        "empty": "Još nema dodatih obroka.",
+        "remove": "Ukloni",
+        "removeMeal": "Ukloni {name}"
+    },
+    "MyMeals": {
+        "title": "Moji obroci",
+        "date": "Dodaj za datum",
+        "loading": "Učitavanje obroka…",
+        "error": "Vaši obroci nisu učitani.",
+        "empty": "Još niste napravili nijedan obrok.",
+        "create": "Napravite obrok",
+        "loginRequired": "Prijavite se da vidite svoje obroke.",
+        "login": "Prijava"
+    },
+    "MyProfile": {
+        "title": "Moj profil",
+        "loading": "Učitavanje profila…",
+        "error": "Vaš profil nije učitan.",
+        "loginRequired": "Prijavite se da vidite svoj profil.",
+        "login": "Prijava",
+        "uploadImage": "Dodaj sliku",
+        "changeImage": "Promeni sliku",
+        "imageHint": "JPEG, PNG ili WebP, do 4 MB.",
+        "uploading": "Otpremanje slike…",
+        "uploaded": "Profilna slika je ažurirana.",
+        "errors": {
+            "invalidType": "Izaberite ispravnu JPEG, PNG ili WebP sliku.",
+            "tooLarge": "Slika je veća od 4 MB.",
+            "unauthorized": "Sesija je istekla. Prijavite se ponovo.",
+            "failed": "Slika nije otpremljena. Pokušajte ponovo."
+        }
     }
 }

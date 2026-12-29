@@ -5,7 +5,9 @@ import {
   text,
   decimal,
   timestamp,
-  json,
+  jsonb,
+  date,
+  index,
   primaryKey,
   unique
 } from 'drizzle-orm/pg-core';
@@ -46,7 +48,11 @@ export const itemNutrients = pgTable(
 
 export const meals = pgTable('meals', {
   id: serial('id').primaryKey(),
-  name: text('name').notNull()
+  name: text('name').notNull(),
+  // Null for shared meals; owned meals are visible only to their owner
+  owner_id: integer('owner_id').references(() => users.id, {
+    onDelete: 'cascade'
+  })
 });
 
 export const mealItems = pgTable(
@@ -78,8 +84,23 @@ export const users = pgTable('users', {
   name: text('name').notNull(),
   email: text('email').notNull().unique(),
   password: text('password').notNull(),
-  roles: json('roles').$type<Record<string, number>>().default({'User': 2001}),
+  roles: jsonb('roles').$type<Record<string, number>>().default({'User': 2001}),
   refresh_token: text('refresh_token'),
-  profile_image: json('profile_image'),
+  profile_image: jsonb('profile_image'),
   created_at: timestamp('created_at', {withTimezone: true, precision: 6}).defaultNow()
 });
+
+export const dailyMeals = pgTable(
+  'daily_meals',
+  {
+    id: serial('id').primaryKey(),
+    user_id: integer('user_id')
+      .notNull()
+      .references(() => users.id, {onDelete: 'cascade'}),
+    meal_id: integer('meal_id')
+      .notNull()
+      .references(() => meals.id),
+    consumed_on: date('consumed_on', {mode: 'string'}).notNull()
+  },
+  (t) => [index('idx_daily_meals_user_date').on(t.user_id, t.consumed_on)]
+);

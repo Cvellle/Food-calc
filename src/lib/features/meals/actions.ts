@@ -1,5 +1,6 @@
 'use server';
 
+import {getRequestUser} from '@/lib/auth/request-user';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import {createMeal} from '@/services/meals.service';
 import {createMealSchema, type CreateMealInput} from './schemas';
@@ -14,7 +15,9 @@ export async function createMealAction(
   if (!parsed.success) return {success: false, error: 'Invalid meal data'};
 
   try {
-    const {id, name} = await createMeal(parsed.data);
+    // Guests can still create meals; those are shared
+    const user = await getRequestUser();
+    const {id, name} = await createMeal(parsed.data, user?.id ?? null);
     return {success: true, meal: {id, name}};
   } catch (err) {
     console.error('[createMealAction]', safeErrorMessage(err));

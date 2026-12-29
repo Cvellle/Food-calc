@@ -1,3 +1,5 @@
+import type {ProfileImage} from '@/lib/features/profile/types';
+
 export type AuthUser = {
   id: number;
   name: string;
@@ -5,7 +7,9 @@ export type AuthUser = {
   roles: Record<string, number> | null;
 };
 
-export type CurrentUser = AuthUser & {profile_image: unknown};
+export type CurrentUser = AuthUser & {
+  profile_image: ProfileImage | null;
+};
 
 export type AuthResult = {
   success: boolean;

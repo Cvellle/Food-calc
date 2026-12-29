@@ -2,6 +2,8 @@ import {and, eq} from 'drizzle-orm';
 import {db} from '@/lib/db';
 import {users} from '@/lib/db/schema';
 import type {CurrentUser} from '@/lib/features/auth/types';
+import {profileImageSchema} from '@/lib/features/profile/schemas';
+import type {ProfileImage} from '@/lib/features/profile/types';
 
 export type UserRow = typeof users.$inferSelect;
 
@@ -25,7 +27,21 @@ export async function findUserProfileById(
     })
     .from(users)
     .where(eq(users.id, userId));
-  return user;
+  if (!user) return undefined;
+
+  // The column is untyped JSON, so anything unexpected counts as no image
+  const image = profileImageSchema.safeParse(user.profile_image);
+  return {...user, profile_image: image.success ? image.data : null};
+}
+
+export async function saveProfileImage(
+  userId: number,
+  image: ProfileImage
+): Promise<void> {
+  await db
+    .update(users)
+    .set({profile_image: image})
+    .where(eq(users.id, userId));
 }
 
 export async function hasRefreshToken(

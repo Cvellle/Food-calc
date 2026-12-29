@@ -28,10 +28,15 @@ describe('Navigation first render', () => {
 
     expect(html).toContain('Testina');
     expect(html).not.toContain('href="/login"');
+    expect(html).toContain('href="/my-meals"');
+    expect(html).toContain('href="/my-profile"');
   });
 
-  it('shows the login link to guests', () => {
-    expect(firstHtml(null)).toContain('href="/login"');
+  it('shows guests the login link but not My meals', () => {
+    const html = firstHtml(null);
+
+    expect(html).toContain('href="/login"');
+    expect(html).not.toContain('href="/my-meals"');
   });
 
   it('shows neither while the user is unknown', () => {

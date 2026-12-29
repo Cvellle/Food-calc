@@ -1,4 +1,4 @@
-import {eq, sql} from 'drizzle-orm';
+import {and, eq, inArray, isNull, or, sql} from 'drizzle-orm';
 import {db} from '@/lib/db';
 import {
   itemNutrients,
@@ -11,29 +11,43 @@ import {
 export type MealRow = typeof meals.$inferSelect;
 export type NewMealItem = Omit<typeof mealItems.$inferInsert, 'id' | 'meal_id'>;
 
-export async function findMealsWithItemNames() {
+/** Shared meals, plus the user's own when logged in. */
+function visibleTo(userId: number | null) {
+  return userId === null
+    ? isNull(meals.owner_id)
+    : or(isNull(meals.owner_id), eq(meals.owner_id, userId));
+}
+
+export async function findMealsWithItemNames(userId: number | null) {
   return db
     .select({
       meal_id: meals.id,
       meal_name: meals.name,
+      owner_id: meals.owner_id,
       item_name: items.name
     })
     .from(meals)
     .leftJoin(mealItems, eq(mealItems.meal_id, meals.id))
     .leftJoin(items, eq(items.id, mealItems.item_id))
+    .where(visibleTo(userId))
     .orderBy(meals.id);
 }
 
 export async function findMealById(
-  mealId: number
+  mealId: number,
+  userId: number | null
 ): Promise<MealRow | undefined> {
-  const [meal] = await db.select().from(meals).where(eq(meals.id, mealId));
+  const [meal] = await db
+    .select()
+    .from(meals)
+    .where(and(eq(meals.id, mealId), visibleTo(userId)));
   return meal;
 }
 
-export async function findMealItemsWithNutrients(mealId: number) {
+export async function findMealItemsWithNutrients(mealIds: number[]) {
   return db
     .select({
+      meal_id: mealItems.meal_id,
       mi_quantity: mealItems.quantity,
       mi_measurement: mealItems.measurement,
       item_name: items.name,
@@ -45,7 +59,7 @@ export async function findMealItemsWithNutrients(mealId: number) {
     .innerJoin(items, eq(items.id, mealItems.item_id))
     .leftJoin(itemNutrients, eq(itemNutrients.item_id, items.id))
     .leftJoin(nutrients, eq(nutrients.id, itemNutrients.nutrient_id))
-    .where(eq(mealItems.meal_id, mealId));
+    .where(inArray(mealItems.meal_id, mealIds));
 }
 
 /**
@@ -53,15 +67,15 @@ export async function findMealItemsWithNutrients(mealId: number) {
  * can't leave an empty meal behind.
  */
 export async function insertMealWithItems(
-  name: string,
+  meal: {name: string; owner_id: number | null},
   rows: NewMealItem[]
 ): Promise<MealRow> {
   // A batch can't read the first query's result, so take the id it generated
   const mealId = sql`currval(pg_get_serial_sequence('meals', 'id'))`;
 
-  const [[meal]] = await db.batch([
-    db.insert(meals).values({name}).returning(),
+  const [[saved]] = await db.batch([
+    db.insert(meals).values(meal).returning(),
     db.insert(mealItems).values(rows.map((row) => ({...row, meal_id: mealId})))
   ]);
-  return meal;
+  return saved;
 }

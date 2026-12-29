@@ -46,7 +46,9 @@
         "nested": "Pagina annidata",
         "newsArticle": "Articolo news #{articleId}",
         "login": "Accedi",
-        "register": "Registati"
+        "register": "Registati",
+        "myMeals": "I miei pasti",
+        "myProfile": "Il mio profilo"
     },
     "MealCard": {
         "name": "Nome del pasto",
@@ -57,7 +59,14 @@
     },
     "DailyMeals": {
         "title": "I pasti della giornata",
-        "total": "Nutrienti totali"
+        "total": "Nutrienti totali",
+        "added": "Pasto aggiunto al {date}.",
+        "addError": "Impossibile aggiungere il pasto. Riprova.",
+        "removeError": "Impossibile rimuovere il pasto. Riprova.",
+        "loadError": "Impossibile caricare i pasti della giornata.",
+        "empty": "Nessun pasto aggiunto.",
+        "remove": "Rimuovi",
+        "removeMeal": "Rimuovi {name}"
     },
     "CreateMeal": {
         "addItem": "Aggiungi un elemento",
@@ -82,5 +91,33 @@
     "ZodFormExample": {
         "task": "Inserisci un compito",
         "taskEmpty": "Per favore inserisci un compito."
+    },
+    "MyMeals": {
+        "title": "I miei pasti",
+        "date": "Aggiungi alla data",
+        "loading": "Caricamento dei pasti…",
+        "error": "Impossibile caricare i tuoi pasti.",
+        "empty": "Non hai ancora creato nessun pasto.",
+        "create": "Crea un pasto",
+        "loginRequired": "Accedi per vedere i tuoi pasti.",
+        "login": "Accedi"
+    },
+    "MyProfile": {
+        "title": "Il mio profilo",
+        "loading": "Caricamento del profilo…",
+        "error": "Impossibile caricare il tuo profilo.",
+        "loginRequired": "Accedi per vedere il tuo profilo.",
+        "login": "Accedi",
+        "uploadImage": "Carica immagine",
+        "changeImage": "Cambia immagine",
+        "imageHint": "JPEG, PNG o WebP, massimo 4 MB.",
+        "uploading": "Caricamento dell'immagine…",
+        "uploaded": "Immagine del profilo aggiornata.",
+        "errors": {
+            "invalidType": "Scegli un'immagine JPEG, PNG o WebP valida.",
+            "tooLarge": "L'immagine supera i 4 MB.",
+            "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
+            "failed": "Impossibile caricare l'immagine. Riprova."
+        }
     }
 }

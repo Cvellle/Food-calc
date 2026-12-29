@@ -8,7 +8,7 @@ import {
   useRemoveMealFromDay
 } from '@/lib/features/daily-meals/use-daily-meals';
 import {useTranslations} from 'next-intl';
-import {isSameDay, format} from 'date-fns';
+import {format} from 'date-fns';
 import {MyDayPicker} from '@/components/Calandar/MyDayPicker';
 import {DailyMealsList} from '../DailyMealsList';
 import {NutrientSummary} from '../../NutrientSummary';
@@ -18,31 +18,24 @@ import type {NutrientEntry} from '@/lib/nutrition/types';
 export function DailyTrackerSection() {
   const t = useTranslations();
 
-  const {data: allMeals = []} = useDailyMeals();
+  const {data: allMeals = [], isError} = useDailyMeals();
   const {data: selectedDateISO = new Date().toISOString()} = useSelectedDate();
   const setSelectedDate = useSetSelectedDate();
   const removeMutation = useRemoveMealFromDay();
 
   const date = new Date(selectedDateISO);
 
+  const selectedDay = format(date, 'yyyy-MM-dd');
+
   const filteredMeals = useMemo(
-    () =>
-      allMeals.filter((meal: any) => {
-        if (!meal.date) return false;
-        try {
-          return isSameDay(new Date(meal.date), date);
-        } catch {
-          return false;
-        }
-      }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [allMeals, selectedDateISO]
+    () => allMeals.filter((meal) => meal.date === selectedDay),
+    [allMeals, selectedDay]
   );
 
   const nutrients = useMemo<NutrientEntry[]>(() => {
     const totals: Record<string, NutrientEntry> = {};
-    filteredMeals.forEach((meal: any) => {
-      meal.nutrients.forEach((n: NutrientEntry) => {
+    filteredMeals.forEach((meal) => {
+      meal.nutrients.forEach((n) => {
         if (!totals[n.nutrient]) totals[n.nutrient] = {...n};
         else totals[n.nutrient].total += n.total;
       });
@@ -63,9 +56,14 @@ export function DailyTrackerSection() {
 
         <div className="w-full md:w-[450px] shrink-0 p-4 bg-white rounded-xl shadow-sm">
           {format(date, 'dd.MM.yyyy')}
+          {(isError || removeMutation.isError) && (
+            <p role="alert" className="text-sm text-red-600">
+              {t(isError ? 'DailyMeals.loadError' : 'DailyMeals.removeError')}
+            </p>
+          )}
           <DailyMealsList
             meals={filteredMeals}
-            onRemove={(index) => removeMutation.mutate(index)}
+            onRemove={(id) => removeMutation.mutate(id)}
             title={t('DailyMeals.title')}
           />
         </div>

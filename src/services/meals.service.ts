@@ -9,17 +9,24 @@ import {
   type MealRow
 } from '@/repositories/meals.repository';
 
-export async function getMeals(): Promise<MealListItem[]> {
-  const rows = await findMealsWithItemNames();
+export async function getMeals(
+  userId: number | null
+): Promise<MealListItem[]> {
+  const rows = await findMealsWithItemNames(userId);
   const mealMap = new Map<
     number,
-    {id: number; name: string; items: string[]}
+    {id: number; name: string; is_mine: boolean; items: string[]}
   >();
 
   for (const row of rows) {
     let meal = mealMap.get(row.meal_id);
     if (!meal) {
-      meal = {id: row.meal_id, name: row.meal_name, items: []};
+      meal = {
+        id: row.meal_id,
+        name: row.meal_name,
+        is_mine: row.owner_id !== null && row.owner_id === userId,
+        items: []
+      };
       mealMap.set(row.meal_id, meal);
     }
     if (row.item_name) meal.items.push(row.item_name);
@@ -32,15 +39,20 @@ export async function getMeals(): Promise<MealListItem[]> {
       id: meal.id,
       name: meal.name,
       date: undefined,
+      is_mine: meal.is_mine,
       ingredients_preview: meal.items.join(', ')
     }));
 }
 
-export async function getMealById(mealId: number): Promise<MealDetails | null> {
-  const meal = await findMealById(mealId);
-  if (!meal) return null;
+type MealItemRow = Awaited<
+  ReturnType<typeof findMealItemsWithNutrients>
+>[number];
 
-  const rows = await findMealItemsWithNutrients(mealId);
+/** Turns the item and nutrient rows of one meal into items and totals. */
+export function summarizeMealItems(rows: MealItemRow[]): {
+  nutrients: Nutrient[];
+  items: Omit<MealItem, 'date'>[];
+} {
   const nutrientMap = new Map<string, Nutrient>();
   const itemMap = new Map<string, Omit<MealItem, 'date'>>();
 
@@ -71,16 +83,29 @@ export async function getMealById(mealId: number): Promise<MealDetails | null> {
   }
 
   return {
-    id: meal.id,
-    name: meal.name,
     nutrients: Array.from(nutrientMap.values()),
     items: Array.from(itemMap.values())
   };
 }
 
-export async function createMeal(input: CreateMealInput): Promise<MealRow> {
+/** Returns null when the meal is missing or belongs to another user. */
+export async function getMealById(
+  mealId: number,
+  userId: number | null
+): Promise<MealDetails | null> {
+  const meal = await findMealById(mealId, userId);
+  if (!meal) return null;
+
+  const rows = await findMealItemsWithNutrients([mealId]);
+  return {id: meal.id, name: meal.name, ...summarizeMealItems(rows)};
+}
+
+export async function createMeal(
+  input: CreateMealInput,
+  ownerId: number | null
+): Promise<MealRow> {
   return insertMealWithItems(
-    input.name,
+    {name: input.name, owner_id: ownerId},
     input.items.map((item) => ({
       item_id: item.itemId,
       quantity: String(item.quantity),

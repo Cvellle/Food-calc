@@ -26,11 +26,6 @@ export type MealItem = {
   measurement: string;
 };
 
-export type MealResponse = {
-  nutrients: NutrientEntry[];
-  items: MealItem[];
-};
-
 export type Suggestion = {
   id: string;
   title: string;

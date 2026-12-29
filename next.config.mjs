@@ -23,6 +23,12 @@ const nextConfig = {
       }
     ];
   },
+  experimental: {
+    serverActions: {
+      // Fits a 4 MB avatar; Vercel rejects request bodies over 4.5 MB
+      bodySizeLimit: '4.5mb'
+    }
+  },
   // appDir: true,
   trailingSlash: false
   // other options...

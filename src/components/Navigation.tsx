@@ -3,6 +3,7 @@
 import {useState, useRef, useEffect} from 'react';
 import Link from 'next/link';
 import LocaleSwitcher from './LocaleSwitcher';
+import {UserAvatar} from './UserAvatar';
 import {useTranslations} from 'next-intl';
 import {useCurrentUser, useLogout} from '@/lib/features/auth/use-auth';
 import type {CurrentUser} from '@/lib/features/auth/types';
@@ -20,6 +21,27 @@ type Props = {
   initialUser?: CurrentUser | null;
 };
 
+type ProfileLinkProps = {
+  user: CurrentUser;
+  label: string;
+  onClick?: () => void;
+};
+
+function ProfileLink({user, label, onClick}: ProfileLinkProps) {
+  return (
+    <Link
+      href="/my-profile"
+      title={label}
+      onClick={onClick}
+      className="flex items-center gap-2.5 rounded-full text-xs font-semibold text-gray-800 transition-colors hover:text-emerald-700"
+    >
+      <UserAvatar name={user.name} image={user.profile_image} />
+      {user.name}
+      <span className="sr-only">({label})</span>
+    </Link>
+  );
+}
+
 export default function Navbar({initialUser}: Props) {
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -31,9 +53,15 @@ export default function Navbar({initialUser}: Props) {
 
   const t = useTranslations('Navigation');
 
+  const myMealsItem: NavItem = {
+    label: t('myMeals'),
+    type: 'link',
+    href: '/my-meals'
+  };
   const NAV_ITEMS: NavItem[] = [
     {label: t('home'), type: 'link', href: '/'},
     {label: t('allMeals'), type: 'link', href: '/meals'},
+    ...(isAuthenticated ? [myMealsItem] : []),
     {label: t('createMeal'), type: 'link', href: '/meals/create'},
     {label: t('about'), type: 'link', href: '/about'}
   ];
@@ -49,19 +77,6 @@ export default function Navbar({initialUser}: Props) {
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {onSuccess: () => setMobileOpen(false)});
   };
-
-  const UserAvatar = () => (
-    <div className="flex items-center gap-2.5">
-      <div className="w-8 h-8 rounded-full bg-emerald-700 ring-2 ring-emerald-100 flex items-center justify-center text-white font-bold text-sm uppercase">
-        {currentUser?.name?.charAt(0)}
-      </div>
-      <div className="flex flex-col">
-        <span className="text-xs font-semibold leading-none text-gray-800">
-          {currentUser?.name}
-        </span>
-      </div>
-    </div>
-  );
 
   return (
     <div
@@ -96,7 +111,7 @@ export default function Navbar({initialUser}: Props) {
 
           <div className="h-6 w-px bg-gray-200 mx-2" />
 
-          {isPending ? null : !isAuthenticated ? (
+          {isPending ? null : !currentUser ? (
             <div className="flex items-center gap-4">
               <Link
                 href={'/register'}
@@ -113,7 +128,7 @@ export default function Navbar({initialUser}: Props) {
             </div>
           ) : (
             <div className="flex items-center gap-5">
-              <UserAvatar />
+              <ProfileLink user={currentUser} label={t('myProfile')} />
               <button
                 onClick={handleLogout}
                 disabled={logoutMutation.isPending}
@@ -180,9 +195,13 @@ export default function Navbar({initialUser}: Props) {
 
         {mobileOpen && (
           <div className="absolute top-full left-0 w-full bg-white border-b border-emerald-100 shadow-xl lg:hidden p-6 z-50 flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-200">
-            {isAuthenticated && (
+            {currentUser && (
               <div className="pb-4 border-b border-gray-100">
-                <UserAvatar />
+                <ProfileLink
+                  user={currentUser}
+                  label={t('myProfile')}
+                  onClick={() => setMobileOpen(false)}
+                />
               </div>
             )}
 
@@ -198,7 +217,7 @@ export default function Navbar({initialUser}: Props) {
             ))}
 
             <div className="pt-4 border-t border-gray-100 flex flex-col gap-4">
-              {isPending ? null : !isAuthenticated ? (
+              {isPending ? null : !currentUser ? (
                 <>
                   <Link
                     href="/register"

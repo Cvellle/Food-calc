@@ -14,11 +14,12 @@ import {
   ReferenceLine,
   Cell
 } from 'recharts';
-import {format, subDays, isAfter, startOfDay} from 'date-fns';
+import {format, subDays, isAfter, parseISO, startOfDay} from 'date-fns';
+import type {DailyMeal} from '@/lib/features/daily-meals/types';
 import {NUTRIENTS} from '@/lib/nutrition/nutrients-List';
 
 interface Props {
-  meals: any[];
+  meals: DailyMeal[];
 }
 
 export default function NutrientBarChart({meals}: Props) {
@@ -35,13 +36,13 @@ export default function NutrientBarChart({meals}: Props) {
     const cutoffDate = startOfDay(subDays(new Date(), daysRange));
 
     meals.forEach((meal) => {
-      const mealDate = new Date(meal.date);
+      const mealDate = parseISO(meal.date);
 
       if (isAfter(mealDate, cutoffDate) || mealDate > new Date()) {
         const day = format(mealDate, 'dd.MM');
         const value =
           meal.nutrients.find(
-            (n: any) =>
+            (n) =>
               n.nutrient.toLowerCase() === activeNutrient.toLowerCase()
           )?.total || 0;
 

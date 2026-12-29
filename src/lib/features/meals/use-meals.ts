@@ -1,16 +1,21 @@
 'use client';
 
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
+import {useCurrentUser} from '@/lib/features/auth/use-auth';
 import {mealsKeys} from './meals-keys';
 import {createMealAction} from './actions';
 import {fetchMeals, fetchMealById} from './meals-api';
 import type {CreateMealInput} from './schemas';
 import {STALE_TIMES, GC_TIMES} from '@/lib/query-config';
 
+/** The list includes the user's own meals, so it is cached per user. */
 export function useMeals() {
+  const {data: user, isPending} = useCurrentUser();
+
   return useQuery({
-    queryKey: mealsKeys.lists(),
+    queryKey: mealsKeys.list(user?.id ?? null),
     queryFn: fetchMeals,
+    enabled: !isPending,
     staleTime: STALE_TIMES.standard,
     gcTime: GC_TIMES.standard
   });

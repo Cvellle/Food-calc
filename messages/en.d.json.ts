@@ -49,7 +49,9 @@ declare const messages: {
     "nested": "Nested page",
     "newsArticle": "News article #{articleId}",
     "login": "Login",
-    "register": "Register"
+    "register": "Register",
+    "myMeals": "My meals",
+    "myProfile": "My profile"
   },
   "MealCard": {
     "name": " Meal name",
@@ -60,7 +62,14 @@ declare const messages: {
   },
   "DailyMeals": {
     "title": "Daily meals",
-    "total": "Total nutrients"
+    "total": "Total nutrients",
+    "added": "Meal added to {date}.",
+    "addError": "The meal could not be added. Please try again.",
+    "removeError": "The meal could not be removed. Please try again.",
+    "loadError": "Your daily meals could not be loaded.",
+    "empty": "No meals added yet.",
+    "remove": "Remove",
+    "removeMeal": "Remove {name}"
   },
   "CreateMeal": {
     "addItem": "Add item",
@@ -85,6 +94,34 @@ declare const messages: {
   "ZodFormExample": {
     "task": "Enter a task",
     "taskEmpty": "Please enter a task."
+  },
+  "MyMeals": {
+    "title": "My meals",
+    "date": "Add to date",
+    "loading": "Loading meals…",
+    "error": "Your meals could not be loaded.",
+    "empty": "You have not created any meals yet.",
+    "create": "Create a meal",
+    "loginRequired": "Log in to see your meals.",
+    "login": "Login"
+  },
+  "MyProfile": {
+    "title": "My profile",
+    "loading": "Loading profile…",
+    "error": "Your profile could not be loaded.",
+    "loginRequired": "Log in to see your profile.",
+    "login": "Login",
+    "uploadImage": "Upload image",
+    "changeImage": "Change image",
+    "imageHint": "JPEG, PNG or WebP, up to 4 MB.",
+    "uploading": "Uploading image…",
+    "uploaded": "Profile image updated.",
+    "errors": {
+      "invalidType": "Choose a valid JPEG, PNG or WebP image.",
+      "tooLarge": "The image is larger than 4 MB.",
+      "unauthorized": "Your session has expired. Please log in again.",
+      "failed": "The image could not be uploaded. Please try again."
+    }
   }
 };
 export default messages;
