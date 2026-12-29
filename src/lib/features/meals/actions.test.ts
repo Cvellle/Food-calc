@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import * as service from '@/services/meals.service';
-import {createMealAction, updateMealScoreAction} from './actions';
+import {createMealAction} from './actions';
 
 jest.mock('@/services/meals.service');
 
@@ -15,11 +15,7 @@ describe('meal actions', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it('creates a valid meal', async () => {
-    mocked.createMeal.mockResolvedValue({
-      id: 7,
-      name: 'Soup',
-      health_score: null
-    });
+    mocked.createMeal.mockResolvedValue({id: 7, name: 'Soup'});
 
     const result = await createMealAction(input);
 
@@ -40,33 +36,5 @@ describe('meal actions', () => {
     const result = await createMealAction(input);
 
     expect(result).toEqual({success: false, error: 'Failed to create meal'});
-  });
-
-  it('passes a valid score to the service', async () => {
-    mocked.updateMealScore.mockResolvedValue({
-      id: 7,
-      name: 'Soup',
-      health_score: '0.5'
-    });
-
-    const result = await updateMealScoreAction({mealId: 7, score: 0.5});
-
-    expect(result).toEqual({success: true});
-    expect(mocked.updateMealScore).toHaveBeenCalledWith(7, 0.5);
-  });
-
-  it('rejects an invalid score without saving it', async () => {
-    const result = await updateMealScoreAction({mealId: 7, score: NaN});
-
-    expect(result).toEqual({success: false, error: 'Invalid score'});
-    expect(mocked.updateMealScore).not.toHaveBeenCalled();
-  });
-
-  it('reports a missing meal when scoring', async () => {
-    mocked.updateMealScore.mockResolvedValue(null);
-
-    const result = await updateMealScoreAction({mealId: 7, score: 0.5});
-
-    expect(result).toEqual({success: false, error: 'Meal not found'});
   });
 });

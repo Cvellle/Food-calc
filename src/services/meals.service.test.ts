@@ -30,11 +30,7 @@ describe('meals service', () => {
       nutrient_name: 'protein',
       nutrient_unit: 'g'
     };
-    mocked.findMealById.mockResolvedValue({
-      id: 1,
-      name: 'Salad',
-      health_score: null
-    });
+    mocked.findMealById.mockResolvedValue({id: 1, name: 'Salad'});
     mocked.findMealItemsWithNutrients.mockResolvedValue([
       {...base, item_name: 'a', mi_quantity: '200', per_100g: '5'},
       {...base, item_name: 'b', mi_quantity: '50', per_100g: '10'}
@@ -55,7 +51,7 @@ describe('meals service', () => {
   });
 
   it('saves a meal with its items, defaulting to grams', async () => {
-    const meal = {id: 7, name: 'Soup', health_score: null};
+    const meal = {id: 7, name: 'Soup'};
     mocked.insertMealWithItems.mockResolvedValue(meal);
 
     const result = await createMeal({

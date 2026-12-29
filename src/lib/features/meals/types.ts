@@ -17,6 +17,3 @@ export interface MealDetails {
 export type CreateMealResult =
   | {success: true; meal: {id: number; name: string}}
   | {success: false; error: string};
-
-export type UpdateMealScoreResult =
-  {success: true} | {success: false; error: string};

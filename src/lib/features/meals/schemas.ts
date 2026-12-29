@@ -13,10 +13,4 @@ export const createMealSchema = z.object({
     .min(1)
 });
 
-export const updateMealScoreSchema = z.object({
-  mealId: z.number().int().positive(),
-  score: z.number()
-});
-
 export type CreateMealInput = z.infer<typeof createMealSchema>;
-export type UpdateMealScoreInput = z.infer<typeof updateMealScoreSchema>;

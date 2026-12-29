@@ -6,7 +6,6 @@ import {
   findMealItemsWithNutrients,
   findMealsWithItemNames,
   insertMealWithItems,
-  updateHealthScore,
   type MealRow
 } from '@/repositories/meals.repository';
 
@@ -88,11 +87,4 @@ export async function createMeal(input: CreateMealInput): Promise<MealRow> {
       measurement: item.measurement ?? 'grams'
     }))
   );
-}
-
-export async function updateMealScore(
-  mealId: number,
-  score: number
-): Promise<MealRow | null> {
-  return (await updateHealthScore(mealId, String(score))) ?? null;
 }

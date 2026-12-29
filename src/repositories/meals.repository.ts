@@ -65,15 +65,3 @@ export async function insertMealWithItems(
   ]);
   return meal;
 }
-
-export async function updateHealthScore(
-  mealId: number,
-  healthScore: string
-): Promise<MealRow | undefined> {
-  const [meal] = await db
-    .update(meals)
-    .set({health_score: healthScore})
-    .where(eq(meals.id, mealId))
-    .returning();
-  return meal;
-}

@@ -46,8 +46,7 @@ export const itemNutrients = pgTable(
 
 export const meals = pgTable('meals', {
   id: serial('id').primaryKey(),
-  name: text('name').notNull(),
-  health_score: decimal('health_score')
+  name: text('name').notNull()
 });
 
 export const mealItems = pgTable(
