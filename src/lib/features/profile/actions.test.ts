@@ -1,20 +1,20 @@
 /** @jest-environment node */
 import sharp from 'sharp';
 import {getRequestUser} from '@/lib/auth/request-user';
-import * as avatarStorage from '@/lib/storage/avatar-storage';
+import * as imageStorage from '@/lib/storage/image-storage';
 import {saveProfileImage} from '@/repositories/auth.repository';
 import {updateAvatarAction} from './actions';
 
 jest.mock('@/lib/auth/request-user', () => ({getRequestUser: jest.fn()}));
-jest.mock('@/lib/storage/avatar-storage', () => ({
-  uploadAvatar: jest.fn(),
-  deleteAvatar: jest.fn()
+jest.mock('@/lib/storage/image-storage', () => ({
+  uploadImage: jest.fn(),
+  deleteImage: jest.fn()
 }));
 jest.mock('@/repositories/auth.repository', () => ({
   saveProfileImage: jest.fn()
 }));
 
-const storage = jest.mocked(avatarStorage);
+const storage = jest.mocked(imageStorage);
 const save = jest.mocked(saveProfileImage);
 const oldUrl = 'https://blob.example/old.webp';
 const newUrl = 'https://blob.example/new.webp';
@@ -44,21 +44,21 @@ describe('updateAvatarAction', () => {
     jest.resetAllMocks();
     jest.spyOn(console, 'error').mockImplementation(() => {});
     jest.mocked(getRequestUser).mockResolvedValue(user);
-    storage.uploadAvatar.mockResolvedValue(newUrl);
+    storage.uploadImage.mockResolvedValue(newUrl);
   });
 
   it('stores a small WebP, saves its URL and deletes the old image', async () => {
     expect(await upload(await png())).toEqual({success: true});
 
-    const [userId, stored] = storage.uploadAvatar.mock.calls[0];
-    expect(userId).toBe(5);
+    const [path, stored] = storage.uploadImage.mock.calls[0];
+    expect(path).toBe('avatars/5.webp');
     expect(await sharp(stored).metadata()).toMatchObject({
       format: 'webp',
       width: 256,
       height: 256
     });
     expect(save).toHaveBeenCalledWith(5, {url: newUrl});
-    expect(storage.deleteAvatar).toHaveBeenCalledWith(oldUrl);
+    expect(storage.deleteImage).toHaveBeenCalledWith(oldUrl);
   });
 
   it('keeps the old image and removes the new one when saving fails', async () => {
@@ -68,11 +68,11 @@ describe('updateAvatarAction', () => {
       success: false,
       error: 'failed'
     });
-    expect(storage.deleteAvatar.mock.calls).toEqual([[newUrl]]);
+    expect(storage.deleteImage.mock.calls).toEqual([[newUrl]]);
   });
 
   it('succeeds even if the old image cannot be deleted', async () => {
-    storage.deleteAvatar.mockRejectedValue(new Error('blob down'));
+    storage.deleteImage.mockRejectedValue(new Error('blob down'));
 
     expect(await upload(await png())).toEqual({success: true});
   });
@@ -94,7 +94,7 @@ describe('updateAvatarAction', () => {
     ]
   ])('rejects %s', async (_name, content, type, error) => {
     expect(await upload(content, type)).toEqual({success: false, error});
-    expect(storage.uploadAvatar).not.toHaveBeenCalled();
+    expect(storage.uploadImage).not.toHaveBeenCalled();
   });
 
   it('rejects guests', async () => {
@@ -104,6 +104,6 @@ describe('updateAvatarAction', () => {
       success: false,
       error: 'unauthorized'
     });
-    expect(storage.uploadAvatar).not.toHaveBeenCalled();
+    expect(storage.uploadImage).not.toHaveBeenCalled();
   });
 });

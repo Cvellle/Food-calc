@@ -84,7 +84,14 @@ describe('daily meals hooks', () => {
     setUser(null);
     jest
       .mocked(fetchMealById)
-      .mockResolvedValue({id: 3, name: 'Soup', nutrients: [], items: []});
+      .mockResolvedValue({
+        id: 3,
+        name: 'Soup',
+        image: null,
+        is_mine: false,
+        nutrients: [],
+        items: []
+      });
     const {result, rerender} = setup();
     await waitFor(() => expect(result.current.list.data).toEqual([]));
 

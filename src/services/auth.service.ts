@@ -1,3 +1,4 @@
+import {randomBytes} from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import {
   signAccessToken,
@@ -21,6 +22,9 @@ import {
   type UserRow
 } from '@/repositories/auth.repository';
 
+// example.com is reserved, so this can never be a real person's address
+const TEST_USER = {name: 'Test User', email: 'test.user@example.com'};
+
 export type SessionTokens = {
   accessToken: string;
   refreshToken: string;
@@ -32,6 +36,15 @@ function toAuthUser({id, name, email, roles}: UserRow): AuthUser {
   return {id, name, email, roles};
 }
 
+async function startSession(user: UserRow): Promise<LoginSession> {
+  const payload = {sub: user.id, email: user.email};
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+  await saveRefreshToken(user.id, refreshToken);
+
+  return {user: toAuthUser(user), accessToken, refreshToken};
+}
+
 /** Returns null when the credentials are wrong. */
 export async function login({
   email,
@@ -39,13 +52,20 @@ export async function login({
 }: LoginInput): Promise<LoginSession | null> {
   const user = await findUserByEmail(email);
   if (!user || !(await bcrypt.compare(password, user.password))) return null;
+  return startSession(user);
+}
 
-  const payload = {sub: user.id, email: user.email};
-  const accessToken = signAccessToken(payload);
-  const refreshToken = signRefreshToken(payload);
-  await saveRefreshToken(user.id, refreshToken);
+/**
+ * Logs in to the test account that all visitors share, creating it on first
+ * use. Nobody knows its password, so visitors can't change its email or
+ * password.
+ */
+export async function loginAsTestUser(): Promise<LoginSession> {
+  const existing = await findUserByEmail(TEST_USER.email);
+  if (existing) return startSession(existing);
 
-  return {user: toAuthUser(user), accessToken, refreshToken};
+  const password = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
+  return startSession(await insertUser({...TEST_USER, password}));
 }
 
 /** Returns null when the email is already registered. */

@@ -11,6 +11,7 @@ import {
 import {Toaster} from 'sonner';
 import {routing} from '@/i18n/routing';
 import Navigation from '../../components/Navigation';
+import {TestLoginDialog} from '@/components/TestLoginDialog';
 import {getAccessToken, getRefreshToken} from '@/lib/auth/cookies';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import type {CurrentUser} from '@/lib/features/auth/types';
@@ -83,6 +84,7 @@ export default async function LocaleLayout({
           <NextIntlClientProvider>
             <Navigation initialUser={initialUser} />
             {children}
+            <TestLoginDialog />
           </NextIntlClientProvider>
         </div>
         <Toaster richColors closeButton position="bottom-right" />

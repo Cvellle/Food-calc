@@ -1,12 +1,12 @@
-import type {AvatarErrorCode} from './types';
+export type ImageFileError = 'invalidType' | 'tooLarge';
 
-export const AVATAR_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const AVATAR_MAX_BYTES = 4 * 1024 * 1024;
+export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 
 /** Used in the browser before uploading and again on the server. */
-export function validateAvatar(file: File): AvatarErrorCode | null {
-  if (!AVATAR_TYPES.includes(file.type) || file.size === 0) {
+export function validateImage(file: File): ImageFileError | null {
+  if (!IMAGE_TYPES.includes(file.type) || file.size === 0) {
     return 'invalidType';
   }
-  return file.size > AVATAR_MAX_BYTES ? 'tooLarge' : null;
+  return file.size > IMAGE_MAX_BYTES ? 'tooLarge' : null;
 }

@@ -72,7 +72,6 @@ declare const messages: {
     "removeMeal": "Remove {name}"
   },
   "CreateMeal": {
-    "addItem": "Add item",
     "createMeal": "Create meal",
     "created": "{name} was created.",
     "createError": "The meal could not be created. Please try again."
@@ -96,6 +95,58 @@ declare const messages: {
   "ZodFormExample": {
     "task": "Enter a task",
     "taskEmpty": "Please enter a task."
+  },
+  "MealForm": {
+    "name": "Meal name",
+    "items": "Items",
+    "item": "Item",
+    "quantity": "Quantity",
+    "measurement": "Measurement",
+    "grams": "grams",
+    "unit": "unit",
+    "addItem": "Add item",
+    "removeItem": "Remove item",
+    "saving": "Saving…",
+    "nameRequired": "Meal name is required.",
+    "itemsInvalid": "Choose an item and a quantity in every row.",
+    "duplicateItem": "Each item can be added only once."
+  },
+  "MealDetail": {
+    "subtitle": "Nutritional breakdown and ingredients",
+    "nutrients": "Nutrients",
+    "perMeal": "Per meal",
+    "comparison": "Nutrient comparison",
+    "relativeScale": "Relative scale",
+    "ingredients": "Ingredients",
+    "loading": "Loading meal…",
+    "error": "The meal could not be loaded.",
+    "notFound": "This meal was not found.",
+    "edit": "Edit meal",
+    "save": "Save changes",
+    "cancel": "Cancel",
+    "saved": "The meal was saved.",
+    "uploadImage": "Upload image",
+    "changeImage": "Change image",
+    "imageHint": "JPEG, PNG or WebP, up to 4 MB.",
+    "uploading": "Uploading image…",
+    "uploaded": "Meal image updated.",
+    "errors": {
+      "invalidType": "Choose a valid JPEG, PNG or WebP image.",
+      "tooLarge": "The image is larger than 4 MB.",
+      "invalidInput": "Check the values you entered and try again.",
+      "forbidden": "You can only edit your own meals.",
+      "unauthorized": "Your session has expired. Please log in again.",
+      "failed": "Your changes could not be saved. Please try again."
+    }
+  },
+  "TestLogin": {
+    "title": "Try the app with a test account",
+    "text": "Log in with one click to create meals and track your days. The account is shared with other visitors, so don't add anything private.",
+    "login": "Log in as test user",
+    "loggingIn": "Logging in…",
+    "dontShowAgain": "Don't show again for 5 minutes",
+    "close": "Close",
+    "error": "The login failed. Please try again."
   },
   "MyMeals": {
     "title": "My meals",

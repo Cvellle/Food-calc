@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import {MealImage} from '@/components/MealImage';
+import type {StoredImage} from '@/lib/images/stored-image';
 
 type MealCardLabels = {
   name: string;
@@ -10,6 +12,7 @@ type MealCardLabels = {
 type Meal = {
   id: string | number;
   name: string;
+  image: StoredImage | null;
   ingredients_preview: string;
 };
 
@@ -22,6 +25,7 @@ type MealCardProps = {
 export function MealCard({meal, onAdd, labels}: MealCardProps) {
   return (
     <div className="bg-white rounded-lg shadow-md p-6 hover:shadow-xl transition-shadow duration-300 flex flex-col min-h-[300px]">
+      <MealImage image={meal.image} className="mb-4 rounded-md" />
       <h3 className="text-xl font-semibold mb-3 text-gray-900">{labels.name}</h3>
       <p className="mb-5 text-gray-800">{meal.name}</p>
 

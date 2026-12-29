@@ -7,6 +7,7 @@ import {
   meals,
   nutrients
 } from '@/lib/db/schema';
+import type {StoredImage} from '@/lib/images/stored-image';
 
 export type MealRow = typeof meals.$inferSelect;
 export type NewMealItem = Omit<typeof mealItems.$inferInsert, 'id' | 'meal_id'>;
@@ -23,6 +24,7 @@ export async function findMealsWithItemNames(userId: number | null) {
     .select({
       meal_id: meals.id,
       meal_name: meals.name,
+      image: meals.image,
       owner_id: meals.owner_id,
       item_name: items.name
     })
@@ -48,6 +50,7 @@ export async function findMealItemsWithNutrients(mealIds: number[]) {
   return db
     .select({
       meal_id: mealItems.meal_id,
+      item_id: mealItems.item_id,
       mi_quantity: mealItems.quantity,
       mi_measurement: mealItems.measurement,
       item_name: items.name,
@@ -78,4 +81,24 @@ export async function insertMealWithItems(
     db.insert(mealItems).values(rows.map((row) => ({...row, meal_id: mealId})))
   ]);
   return saved;
+}
+
+/** Replaces the name and all items together, so a failure changes nothing. */
+export async function updateMealWithItems(
+  mealId: number,
+  name: string,
+  rows: NewMealItem[]
+): Promise<void> {
+  await db.batch([
+    db.update(meals).set({name}).where(eq(meals.id, mealId)),
+    db.delete(mealItems).where(eq(mealItems.meal_id, mealId)),
+    db.insert(mealItems).values(rows.map((row) => ({...row, meal_id: mealId})))
+  ]);
+}
+
+export async function saveMealImage(
+  mealId: number,
+  image: StoredImage
+): Promise<void> {
+  await db.update(meals).set({image}).where(eq(meals.id, mealId));
 }

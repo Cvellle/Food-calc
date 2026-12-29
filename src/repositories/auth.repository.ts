@@ -2,8 +2,8 @@ import {and, eq} from 'drizzle-orm';
 import {db} from '@/lib/db';
 import {users} from '@/lib/db/schema';
 import type {CurrentUser} from '@/lib/features/auth/types';
-import {profileImageSchema} from '@/lib/features/profile/schemas';
 import type {ProfileImage} from '@/lib/features/profile/types';
+import {parseStoredImage} from '@/lib/images/stored-image';
 
 export type UserRow = typeof users.$inferSelect;
 
@@ -29,9 +29,7 @@ export async function findUserProfileById(
     .where(eq(users.id, userId));
   if (!user) return undefined;
 
-  // The column is untyped JSON, so anything unexpected counts as no image
-  const image = profileImageSchema.safeParse(user.profile_image);
-  return {...user, profile_image: image.success ? image.data : null};
+  return {...user, profile_image: parseStoredImage(user.profile_image)};
 }
 
 export async function saveProfileImage(

@@ -2,6 +2,7 @@
 
 import {useMutation, useQueryClient} from '@tanstack/react-query';
 import {authKeys} from '@/lib/features/auth/auth-keys';
+import {validateImage} from '@/lib/images/validate-image';
 import {
   changePasswordAction,
   updateAvatarAction,
@@ -12,7 +13,6 @@ import type {
   ProfileFormErrorCode,
   ProfileFormResult
 } from './types';
-import {validateAvatar} from './validate-avatar';
 
 export class AvatarError extends Error {
   constructor(readonly code: AvatarErrorCode) {
@@ -27,7 +27,7 @@ export function useUpdateAvatar() {
 
   return useMutation({
     mutationFn: async (file: File) => {
-      const invalid = validateAvatar(file);
+      const invalid = validateImage(file);
       if (invalid) throw new AvatarError(invalid);
 
       const formData = new FormData();

@@ -24,7 +24,7 @@ describe('daily meals', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     jest.mocked(getRequestUser).mockResolvedValue(user);
-    meals.findMealById.mockResolvedValue({id: 3, name: 'Soup', owner_id: 5});
+    meals.findMealById.mockResolvedValue({id: 3, name: 'Soup', image: null, owner_id: 5});
   });
 
   it('saves a meal for the logged-in user on the chosen day', async () => {
@@ -80,8 +80,8 @@ describe('daily meals', () => {
       {id: 3, meal_id: 3, name: 'Soup', consumed_on: '2026-12-29'}
     ]);
     meals.findMealItemsWithNutrients.mockResolvedValue([
-      {...row, meal_id: 3, item_name: 'a', per_100g: '5'},
-      {...row, meal_id: 4, item_name: 'b', per_100g: '7'}
+      {...row, meal_id: 3, item_id: 1, item_name: 'a', per_100g: '5'},
+      {...row, meal_id: 4, item_id: 1, item_name: 'b', per_100g: '7'}
     ]);
 
     const result = await getDailyMeals(5);

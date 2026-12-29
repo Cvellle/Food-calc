@@ -49,6 +49,7 @@ export const itemNutrients = pgTable(
 export const meals = pgTable('meals', {
   id: serial('id').primaryKey(),
   name: text('name').notNull(),
+  image: jsonb('image'),
   // Null for shared meals; owned meals are visible only to their owner
   owner_id: integer('owner_id').references(() => users.id, {
     onDelete: 'cascade'

@@ -1,14 +1,11 @@
 import type {z} from 'zod';
-import type {
-  changePasswordSchema,
-  profileDetailsSchema,
-  profileImageSchema
-} from './schemas';
+import type {StoredImage} from '@/lib/images/stored-image';
+import type {ImageFileError} from '@/lib/images/validate-image';
+import type {changePasswordSchema, profileDetailsSchema} from './schemas';
 
-export type ProfileImage = z.infer<typeof profileImageSchema>;
+export type ProfileImage = StoredImage;
 
-export type AvatarErrorCode =
-  'invalidType' | 'tooLarge' | 'unauthorized' | 'failed';
+export type AvatarErrorCode = ImageFileError | 'unauthorized' | 'failed';
 
 export type UpdateAvatarResult =
   {success: true} | {success: false; error: AvatarErrorCode};

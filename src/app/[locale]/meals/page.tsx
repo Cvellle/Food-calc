@@ -1,6 +1,7 @@
 'use client';
 
 import {useState} from 'react';
+import {MealImage} from '@/components/MealImage';
 import {useMeals} from '@/lib/features/meals/use-meals';
 import {useRouter} from 'next/navigation';
 
@@ -38,6 +39,7 @@ export default function MealsPage() {
               hover:shadow-xl transition-shadow duration-300
               flex flex-col min-h-[300px]"
           >
+            <MealImage image={meal.image} className="mb-4 rounded-md" />
             <h3 className="text-xl font-semibold mb-3 text-gray-900">
               {meal.name}
             </h3>

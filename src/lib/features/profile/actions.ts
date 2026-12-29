@@ -3,6 +3,7 @@
 import {setAccessToken, setRefreshToken} from '@/lib/auth/cookies';
 import {getRequestUser} from '@/lib/auth/request-user';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
+import {validateImage} from '@/lib/images/validate-image';
 import {changePassword} from '@/services/auth.service';
 import {updateAvatar, updateDetails} from '@/services/profile.service';
 import {changePasswordSchema, profileDetailsSchema} from './schemas';
@@ -12,7 +13,6 @@ import type {
   ProfileFormResult,
   UpdateAvatarResult
 } from './types';
-import {validateAvatar} from './validate-avatar';
 
 export async function updateAvatarAction(
   formData: FormData
@@ -20,7 +20,7 @@ export async function updateAvatarAction(
   const file = formData.get('avatar');
   if (!(file instanceof File)) return {success: false, error: 'invalidType'};
 
-  const invalid = validateAvatar(file);
+  const invalid = validateImage(file);
   if (invalid) return {success: false, error: invalid};
 
   try {

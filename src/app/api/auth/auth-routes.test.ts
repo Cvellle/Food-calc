@@ -46,6 +46,7 @@ async function loadRoutes() {
   process.env.REFRESH_TOKEN_SECRET = 'test-refresh';
   return {
     login: (await import('./login/route')).POST,
+    testLogin: (await import('./test-login/route')).POST,
     register: (await import('./register/route')).POST,
     logout: (await import('./logout/route')).POST,
     refresh: (await import('./refresh/route')).POST,
@@ -98,7 +99,7 @@ describe('auth routes', () => {
     expect(mockJar.size).toBe(0);
   });
 
-  it.each(['login', 'register', 'logout'] as const)(
+  it.each(['login', 'testLogin', 'register', 'logout'] as const)(
     'rejects a cross-origin %s',
     async (name) => {
       const res = await routes[name](
@@ -121,6 +122,18 @@ describe('auth routes', () => {
     expect(JSON.stringify(log.mock.calls)).toContain('db down');
     expect(JSON.stringify(log.mock.calls)).not.toContain('token-value');
     log.mockRestore();
+  });
+
+  it('creates the test user on first use and logs in without a password', async () => {
+    mocked.insertUser.mockResolvedValue(user);
+    mocked.findUserByEmail.mockResolvedValueOnce(undefined);
+
+    expect((await routes.testLogin(post())).status).toBe(200);
+    expect((await routes.testLogin(post())).status).toBe(200);
+
+    expect(mocked.insertUser).toHaveBeenCalledTimes(1);
+    expect(mockJar.has('accessToken')).toBe(true);
+    expect(mockJar.has('refreshToken')).toBe(true);
   });
 
   it('registers a new user with a hashed password', async () => {

@@ -23,6 +23,11 @@ export function register(input: RegisterInput): Promise<AuthResult> {
   return postCredentials('/api/auth/register', input);
 }
 
+export async function loginAsTestUser(): Promise<void> {
+  const res = await fetch('/api/auth/test-login', {method: 'POST'});
+  if (!res.ok) throw new Error('Failed to log in as the test user');
+}
+
 /**
  * Returns null for guests. If the access token has expired, renews it with the
  * refresh token and tries once more.

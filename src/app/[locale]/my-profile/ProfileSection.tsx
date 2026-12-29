@@ -1,13 +1,12 @@
 'use client';
 
-import type {ChangeEvent} from 'react';
 import {useTranslations} from 'next-intl';
 import Link from 'next/link';
 import {toast} from 'sonner';
+import {ImageUploadButton} from '@/components/ImageUploadButton';
 import {UserAvatar} from '@/components/UserAvatar';
 import {useCurrentUser} from '@/lib/features/auth/use-auth';
 import {AvatarError, useUpdateAvatar} from '@/lib/features/profile/use-profile';
-import {AVATAR_TYPES} from '@/lib/features/profile/validate-avatar';
 import {PasswordForm} from './PasswordForm';
 import {ProfileDetailsForm} from './ProfileDetailsForm';
 
@@ -41,17 +40,13 @@ export function ProfileSection() {
     );
   }
 
-  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      toast.promise(avatar.mutateAsync(file), {
-        loading: t('uploading'),
-        success: t('uploaded'),
-        error: (err: unknown) =>
-          t(`errors.${err instanceof AvatarError ? err.code : 'failed'}`)
-      });
-    }
-    e.target.value = ''; // Lets the user pick the same file again
+  const handleSelect = (file: File) => {
+    toast.promise(avatar.mutateAsync(file), {
+      loading: t('uploading'),
+      success: t('uploaded'),
+      error: (err: unknown) =>
+        t(`errors.${err instanceof AvatarError ? err.code : 'failed'}`)
+    });
   };
 
   return (
@@ -63,26 +58,14 @@ export function ProfileSection() {
           <p className="text-xl font-semibold break-words">{user.name}</p>
           <p className="text-gray-600 break-words">{user.email}</p>
 
-          <label
-            className={`relative mt-4 inline-block rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white transition focus-within:ring-2 focus-within:ring-emerald-500 focus-within:ring-offset-2 ${
-              avatar.isPending
-                ? 'opacity-50'
-                : 'cursor-pointer hover:bg-emerald-800'
-            }`}
-          >
-            {t(user.profile_image ? 'changeImage' : 'uploadImage')}
-            <input
-              type="file"
-              accept={AVATAR_TYPES.join(',')}
+          <div className="mt-4">
+            <ImageUploadButton
+              label={t(user.profile_image ? 'changeImage' : 'uploadImage')}
+              hint={t('imageHint')}
               disabled={avatar.isPending}
-              onChange={handleFileChange}
-              aria-describedby="avatar-hint"
-              className="sr-only"
+              onSelect={handleSelect}
             />
-          </label>
-          <p id="avatar-hint" className="mt-2 text-sm text-gray-600">
-            {t('imageHint')}
-          </p>
+          </div>
         </div>
       </section>
       <ProfileDetailsForm user={user} />

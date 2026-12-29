@@ -3,68 +3,20 @@
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
 import {toast} from 'sonner';
-import {ItemCombobox} from '@/components/ItemCombobox';
-import {useItems} from '@/lib/features/items/use-items';
+import type {MealInput} from '@/lib/features/meals/schemas';
 import {useCreateMeal} from '@/lib/features/meals/use-meals';
-
-type Item = {
-  itemId: number | '';
-  quantity: number | '';
-  measurement: 'grams' | 'unit';
-};
+import {MealForm} from '../../_components/MealForm';
 
 export default function CreateMealPage() {
-  const [name, setName] = useState('');
-  const [items, setItems] = useState<Item[]>([
-    {itemId: '', quantity: '', measurement: 'grams'}
-  ]);
-  const [error, setError] = useState<string | null>(null);
   const t = useTranslations('CreateMeal');
-
-  const {data: selectItems = []} = useItems();
   const createMeal = useCreateMeal();
+  const [createdCount, setCreatedCount] = useState(0);
 
-  function handleItemChange(index: number, field: keyof Item, value: any) {
-    const newItems: Item[] = [...items];
-    newItems[index] = {...newItems[index], [field]: value};
-    setItems(newItems);
-  }
-
-  function addItem() {
-    setItems([...items, {itemId: '', quantity: '', measurement: 'grams'}]);
-  }
-
-  function removeItem(index: number) {
-    setItems(items.filter((_, i) => i !== index));
-  }
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
-
-    if (!name.trim()) {
-      setError('Meal name is required');
-      return;
-    }
-    for (const item of items) {
-      if (item.itemId === '' || item.quantity === '' || item.quantity <= 0) {
-        setError('All items must have valid itemId and quantity');
-        return;
-      }
-    }
-
+  async function handleSubmit(meal: MealInput) {
     try {
-      await createMeal.mutateAsync({
-        name,
-        items: items.map(({itemId, quantity, measurement}) => ({
-          itemId: Number(itemId),
-          quantity: Number(quantity),
-          measurement
-        }))
-      });
-      toast.success(t('created', {name: name.trim()}));
-      setName('');
-      setItems([{itemId: '', quantity: '', measurement: 'grams'}]);
+      await createMeal.mutateAsync(meal);
+      toast.success(t('created', {name: meal.name}));
+      setCreatedCount((count) => count + 1);
     } catch {
       toast.error(t('createError'));
     }
@@ -73,105 +25,12 @@ export default function CreateMealPage() {
   return (
     <div className="max-w-xl mx-auto p-6">
       <h1 className="text-2xl font-bold mb-6">{t('createMeal')}</h1>
-      <form noValidate onSubmit={handleSubmit} className="space-y-6">
-        <div>
-          <label htmlFor="name" className="block font-semibold mb-1">
-            Meal Name
-          </label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="py-[0] h-[35px]
-            w-full border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            required
-          />
-        </div>
-
-        <div>
-          <label className="block font-semibold mb-2">Items</label>
-          {items.map((item, i) => (
-            <div key={i} className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto_auto] gap-2 mb-3 items-end">
-              <div className="flex flex-col">
-                <label htmlFor={`itemId-${i}`} className="text-sm mb-1">
-                  Item
-                </label>
-                <ItemCombobox
-                  id={`itemId-${i}`}
-                  items={selectItems}
-                  value={item.itemId}
-                  onChange={(id) => handleItemChange(i, 'itemId', id)}
-                />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor={`quantity-${i}`} className="text-sm mb-1">
-                  Quantity
-                </label>
-                <input
-                  id={`quantity-${i}`}
-                  type="number"
-                  min={1}
-                  value={item.quantity}
-                  onChange={(e) =>
-                    handleItemChange(
-                      i,
-                      'quantity',
-                      e.target.value === '' ? '' : Number(e.target.value)
-                    )
-                  }
-                  className="border border-gray-300 rounded px-2 h-[35px]"
-                  required
-                />
-              </div>
-              <div className="flex flex-col">
-                <label htmlFor={`measurement-${i}`} className="text-sm mb-1">
-                  Measurement
-                </label>
-                <select
-                  id={`measurement-${i}`}
-                  value={item.measurement}
-                  onChange={(e) =>
-                    handleItemChange(i, 'measurement', e.target.value)
-                  }
-                  className="h-[35px] border border-gray-300 rounded px-2"
-                >
-                  <option value="grams">grams</option>
-                  <option value="unit">unit</option>
-                </select>
-              </div>
-              <button
-                disabled={items.length === 1}
-                type="button"
-                onClick={() => removeItem(i)}
-                className={`self-end h-[35px] w-[35px] flex items-center justify-center rounded cursor-pointer font-bold text-lg
-                  ${items.length === 1 ? 'text-gray-300 cursor-not-allowed' : 'text-red-500 hover:bg-red-50'}`}
-                aria-label="Remove item"
-              >
-                &times;
-              </button>
-            </div>
-          ))}
-
-          <button
-            type="button"
-            onClick={addItem}
-            className="w-[100%] md:w-auto mt-2 px-3 py-1 bg-red-600 text-white rounded hover:bg-indigo-700"
-          >
-            {t('addItem')}
-          </button>
-        </div>
-
-        {error && <p className="text-red-600">{error}</p>}
-
-        <button
-          type="submit"
-          disabled={createMeal.isPending}
-          className="w-full bg-emerald-600 text-white py-2 rounded hover:bg-emerald-700 disabled:opacity-50"
-        >
-          {createMeal.isPending ? 'Creating...' : t('createMeal')}
-        </button>
-      </form>
+      <MealForm
+        key={createdCount} // Clears the form after each created meal
+        submitLabel={t('createMeal')}
+        isPending={createMeal.isPending}
+        onSubmit={handleSubmit}
+      />
     </div>
   );
 }

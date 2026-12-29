@@ -2,7 +2,13 @@
 
 import {useQuery, useMutation, useQueryClient} from '@tanstack/react-query';
 import {authKeys} from './auth-keys';
-import {fetchCurrentUser, login, logout, register} from './auth-api';
+import {
+  fetchCurrentUser,
+  login,
+  loginAsTestUser,
+  logout,
+  register
+} from './auth-api';
 import type {CurrentUser} from './types';
 import {STALE_TIMES, GC_TIMES} from '@/lib/query-config';
 
@@ -32,6 +38,16 @@ export function useLogin() {
   });
 }
 
+export function useTestLogin() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: loginAsTestUser,
+    onSuccess: () =>
+      queryClient.invalidateQueries({queryKey: authKeys.currentUser()})
+  });
+}
+
 export function useRegister() {
   return useMutation({mutationFn: register});
 }
@@ -42,9 +58,13 @@ export function useLogout() {
   return useMutation({
     mutationFn: logout,
     // A running user request must not restore the user after logout
-    onMutate: () => queryClient.cancelQueries({queryKey: authKeys.currentUser()}),
+    onMutate: () =>
+      queryClient.cancelQueries({queryKey: authKeys.currentUser()}),
     onSuccess: () => {
-      queryClient.setQueryData<CurrentUser | null>(authKeys.currentUser(), null);
+      queryClient.setQueryData<CurrentUser | null>(
+        authKeys.currentUser(),
+        null
+      );
     }
   });
 }

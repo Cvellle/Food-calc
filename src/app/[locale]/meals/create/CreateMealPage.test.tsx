@@ -21,7 +21,13 @@ jest.mock('next-intl', () => ({
 }));
 
 jest.mock('@/components/ItemCombobox', () => ({
-  ItemCombobox: ({id, onChange}: {id: string; onChange: (id: number) => void}) => (
+  ItemCombobox: ({
+    id,
+    onChange
+  }: {
+    id: string;
+    onChange: (id: number) => void;
+  }) => (
     <button id={id} type="button" onClick={() => onChange(5)}>
       pick item
     </button>
@@ -32,11 +38,11 @@ const mockedMutateAsync = jest.fn();
 
 function submitMeal() {
   render(<CreateMealPage />);
-  fireEvent.change(screen.getByLabelText('Meal Name'), {
+  fireEvent.change(screen.getByLabelText('name'), {
     target: {value: 'Soup'}
   });
   fireEvent.click(screen.getByText('pick item'));
-  fireEvent.change(screen.getByLabelText('Quantity'), {target: {value: '100'}});
+  fireEvent.change(screen.getByLabelText('quantity'), {target: {value: '100'}});
   fireEvent.click(screen.getByRole('button', {name: 'createMeal'}));
 }
 
@@ -47,7 +53,10 @@ beforeEach(() => {
     isPending: false
   });
   (useItems as jest.Mock).mockReturnValue({
-    data: [{id: 1, name: 'Rice'}, {id: 5, name: 'Chicken'}]
+    data: [
+      {id: 1, name: 'Rice'},
+      {id: 5, name: 'Chicken'}
+    ]
   });
 });
 
@@ -58,7 +67,7 @@ describe('CreateMealPage', () => {
     expect(
       screen.getByRole('heading', {name: 'createMeal'})
     ).toBeInTheDocument();
-    expect(screen.getByLabelText('Meal Name')).toBeInTheDocument();
+    expect(screen.getByLabelText('name')).toBeInTheDocument();
   });
 
   test('shows validation error when submitting empty form', async () => {
@@ -66,9 +75,7 @@ describe('CreateMealPage', () => {
 
     fireEvent.click(screen.getByRole('button', {name: /createMeal/i}));
 
-    expect(
-      await screen.findByText('Meal name is required')
-    ).toBeInTheDocument();
+    expect(await screen.findByText('nameRequired')).toBeInTheDocument();
     expect(mockedMutateAsync).not.toHaveBeenCalled();
   });
 
@@ -78,7 +85,7 @@ describe('CreateMealPage', () => {
     submitMeal();
 
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith('created'));
-    expect(screen.getByLabelText('Meal Name')).toHaveValue('');
+    expect(screen.getByLabelText('name')).toHaveValue('');
   });
 
   test('shows an error toast and keeps the form', async () => {
@@ -89,6 +96,6 @@ describe('CreateMealPage', () => {
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith('createError')
     );
-    expect(screen.getByLabelText('Meal Name')).toHaveValue('Soup');
+    expect(screen.getByLabelText('name')).toHaveValue('Soup');
   });
 });

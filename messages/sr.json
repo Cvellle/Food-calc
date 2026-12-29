@@ -77,10 +77,61 @@
         "removeMeal": "Ukloni {name}"
     },
     "CreateMeal": {
-        "addItem": "Dodaj stavku",
         "createMeal": "Napravi obrok",
         "created": "Obrok {name} je napravljen.",
         "createError": "Obrok nije napravljen. Pokušajte ponovo."
+    },
+    "MealForm": {
+        "name": "Naziv obroka",
+        "items": "Stavke",
+        "item": "Stavka",
+        "quantity": "Količina",
+        "measurement": "Mera",
+        "grams": "grami",
+        "unit": "komad",
+        "addItem": "Dodaj stavku",
+        "removeItem": "Ukloni stavku",
+        "saving": "Čuvanje…",
+        "nameRequired": "Naziv obroka je obavezan.",
+        "itemsInvalid": "Izaberite stavku i količinu u svakom redu.",
+        "duplicateItem": "Svaka stavka može da se doda samo jednom."
+    },
+    "MealDetail": {
+        "subtitle": "Nutritivne vrednosti i sastojci",
+        "nutrients": "Nutrijenti",
+        "perMeal": "Po obroku",
+        "comparison": "Poređenje nutrijenata",
+        "relativeScale": "Relativna skala",
+        "ingredients": "Sastojci",
+        "loading": "Učitavanje obroka…",
+        "error": "Obrok nije učitan.",
+        "notFound": "Obrok nije pronađen.",
+        "edit": "Izmeni obrok",
+        "save": "Sačuvaj izmene",
+        "cancel": "Otkaži",
+        "saved": "Obrok je sačuvan.",
+        "uploadImage": "Dodaj sliku",
+        "changeImage": "Promeni sliku",
+        "imageHint": "JPEG, PNG ili WebP, do 4 MB.",
+        "uploading": "Otpremanje slike…",
+        "uploaded": "Slika obroka je ažurirana.",
+        "errors": {
+            "invalidType": "Izaberite ispravnu JPEG, PNG ili WebP sliku.",
+            "tooLarge": "Slika je veća od 4 MB.",
+            "invalidInput": "Proverite unete podatke i pokušajte ponovo.",
+            "forbidden": "Možete da menjate samo svoje obroke.",
+            "unauthorized": "Sesija je istekla. Prijavite se ponovo.",
+            "failed": "Izmene nisu sačuvane. Pokušajte ponovo."
+        }
+    },
+    "TestLogin": {
+        "title": "Isprobajte aplikaciju uz probni nalog",
+        "text": "Prijavite se jednim klikom da pravite obroke i pratite svoje dane. Nalog dele i drugi posetioci, zato ne unosite ništa privatno.",
+        "login": "Prijavi se kao probni korisnik",
+        "loggingIn": "Prijavljivanje…",
+        "dontShowAgain": "Ne prikazuj ponovo 5 minuta",
+        "close": "Zatvori",
+        "error": "Prijava nije uspela. Pokušajte ponovo."
     },
     "MyMeals": {
         "title": "Moji obroci",

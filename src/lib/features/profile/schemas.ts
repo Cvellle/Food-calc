@@ -1,8 +1,5 @@
 import {z} from 'zod';
 
-/** The value stored in users.profile_image. */
-export const profileImageSchema = z.object({url: z.string().url()});
-
 export const PASSWORD_MIN_LENGTH = 8;
 const PASSWORD_MAX_BYTES = 72; // bcrypt ignores everything after this
 

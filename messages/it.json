@@ -69,7 +69,6 @@
         "removeMeal": "Rimuovi {name}"
     },
     "CreateMeal": {
-        "addItem": "Aggiungi un elemento",
         "createMeal": "Crea il pasto",
         "created": "{name} è stato creato.",
         "createError": "Impossibile creare il pasto. Riprova."
@@ -93,6 +92,58 @@
     "ZodFormExample": {
         "task": "Inserisci un compito",
         "taskEmpty": "Per favore inserisci un compito."
+    },
+    "MealForm": {
+        "name": "Nome del pasto",
+        "items": "Elementi",
+        "item": "Elemento",
+        "quantity": "Quantità",
+        "measurement": "Misura",
+        "grams": "grammi",
+        "unit": "unità",
+        "addItem": "Aggiungi un elemento",
+        "removeItem": "Rimuovi elemento",
+        "saving": "Salvataggio…",
+        "nameRequired": "Il nome del pasto è obbligatorio.",
+        "itemsInvalid": "Scegli un elemento e una quantità in ogni riga.",
+        "duplicateItem": "Ogni elemento può essere aggiunto una sola volta."
+    },
+    "MealDetail": {
+        "subtitle": "Valori nutrizionali e ingredienti",
+        "nutrients": "Nutrienti",
+        "perMeal": "Per pasto",
+        "comparison": "Confronto dei nutrienti",
+        "relativeScale": "Scala relativa",
+        "ingredients": "Ingredienti",
+        "loading": "Caricamento del pasto…",
+        "error": "Impossibile caricare il pasto.",
+        "notFound": "Pasto non trovato.",
+        "edit": "Modifica il pasto",
+        "save": "Salva modifiche",
+        "cancel": "Annulla",
+        "saved": "Il pasto è stato salvato.",
+        "uploadImage": "Carica immagine",
+        "changeImage": "Cambia immagine",
+        "imageHint": "JPEG, PNG o WebP, massimo 4 MB.",
+        "uploading": "Caricamento dell'immagine…",
+        "uploaded": "Immagine del pasto aggiornata.",
+        "errors": {
+            "invalidType": "Scegli un'immagine JPEG, PNG o WebP valida.",
+            "tooLarge": "L'immagine supera i 4 MB.",
+            "invalidInput": "Controlla i valori inseriti e riprova.",
+            "forbidden": "Puoi modificare solo i tuoi pasti.",
+            "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
+            "failed": "Impossibile salvare le modifiche. Riprova."
+        }
+    },
+    "TestLogin": {
+        "title": "Prova l'app con un account di test",
+        "text": "Accedi con un clic per creare pasti e monitorare le tue giornate. L'account è condiviso con altri visitatori, quindi non inserire dati privati.",
+        "login": "Accedi come utente di test",
+        "loggingIn": "Accesso in corso…",
+        "dontShowAgain": "Non mostrare più per 5 minuti",
+        "close": "Chiudi",
+        "error": "Accesso non riuscito. Riprova."
     },
     "MyMeals": {
         "title": "I miei pasti",

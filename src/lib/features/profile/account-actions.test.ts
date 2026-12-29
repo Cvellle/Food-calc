@@ -14,7 +14,7 @@ jest.mock('@/lib/auth/jwt', () => ({
   signRefreshToken: () => 'new-refresh'
 }));
 jest.mock('@/lib/auth/request-user', () => ({getRequestUser: jest.fn()}));
-jest.mock('@/lib/storage/avatar-storage', () => ({}));
+jest.mock('@/lib/storage/image-storage', () => ({}));
 jest.mock('@/repositories/auth.repository', () => ({
   findPasswordHash: jest.fn(),
   findUserByEmail: jest.fn(),
