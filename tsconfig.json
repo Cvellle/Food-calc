@@ -33,5 +33,5 @@
     ".next/dev/types/**/*.ts",
     "src/app/[locale]/DailyMealsList.tx"
   ],
-  "exclude": ["node_modules"]
+  "exclude": ["node_modules", "2"]
 }
