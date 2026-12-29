@@ -194,5 +194,41 @@
             "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
             "failed": "Impossibile caricare l'immagine. Riprova."
         }
+    },
+    "Chat": {
+        "title": "Chat",
+        "close": "Chiudi la chat",
+        "connecting": "Connessione…",
+        "unavailable": "La chat non è disponibile al momento. Nuovo tentativo…",
+        "retry": "Riprova",
+        "nickname": "Nickname",
+        "nicknameHintUser": "Lascia vuoto per usare il tuo nome, {name}.",
+        "nicknameHintGuest": "Scegli un nome che gli altri vedranno nella chat.",
+        "enter": "Entra nella chat",
+        "cancel": "Annulla",
+        "chattingAs": "Partecipi come {name}",
+        "changeNickname": "Cambia nickname",
+        "room": "Stanza",
+        "newRoom": "Nuova stanza",
+        "roomName": "Nome della stanza",
+        "create": "Crea",
+        "messages": "Messaggi",
+        "message": "Messaggio",
+        "send": "Invia",
+        "empty": "Ancora nessun messaggio. Saluta tutti!",
+        "guest": "ospite",
+        "unread": "{count, plural, one {# messaggio non letto} other {# messaggi non letti}}",
+        "errors": {
+            "nicknameRequired": "Inserisci un nickname.",
+            "nicknameInvalid": "Usa al massimo 24 lettere, numeri o simboli.",
+            "nicknameTaken": "Qualcuno nella chat usa già questo nickname.",
+            "unauthorized": "La chat non ha potuto verificare la tua sessione. Riprova.",
+            "invalid": "Controlla il testo inserito e riprova.",
+            "tooFast": "Stai andando troppo veloce. Attendi qualche secondo.",
+            "roomExists": "Esiste già una stanza con questo nome.",
+            "roomNotFound": "Questa stanza non esiste più.",
+            "tooManyRooms": "Ci sono troppe stanze. Entra in una esistente.",
+            "failed": "Operazione non riuscita. Riprova."
+        }
     }
 }

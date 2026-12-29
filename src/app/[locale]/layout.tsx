@@ -12,10 +12,15 @@ import {Toaster} from 'sonner';
 import {routing} from '@/i18n/routing';
 import Navigation from '../../components/Navigation';
 import {TestLoginDialog} from '@/components/TestLoginDialog';
+import {ChatWidget} from '@/components/chat/ChatWidget';
 import {getAccessToken, getRefreshToken} from '@/lib/auth/cookies';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import type {CurrentUser} from '@/lib/features/auth/types';
 import {getSessionUser} from '@/services/auth.service';
+
+// Deployments need Redis to share the chat between function instances
+const isChatEnabled =
+  process.env.NODE_ENV === 'development' || !!process.env.REDIS_URL;
 
 const inter = Inter({subsets: ['latin']});
 
@@ -85,9 +90,17 @@ export default async function LocaleLayout({
             <Navigation initialUser={initialUser} />
             {children}
             <TestLoginDialog />
+            {isChatEnabled && <ChatWidget />}
           </NextIntlClientProvider>
         </div>
-        <Toaster richColors closeButton position="bottom-right" />
+        {/* Raised to keep toasts above the chat button */}
+        <Toaster
+          richColors
+          closeButton
+          position="bottom-right"
+          offset={{bottom: 112}}
+          mobileOffset={{bottom: 112}}
+        />
       </body>
     </html>
   );

@@ -182,5 +182,41 @@
             "unauthorized": "Sesija je istekla. Prijavite se ponovo.",
             "failed": "Slika nije otpremljena. Pokušajte ponovo."
         }
+    },
+    "Chat": {
+        "title": "Chat",
+        "close": "Zatvori chat",
+        "connecting": "Povezivanje…",
+        "unavailable": "Chat trenutno nije dostupan. Pokušavamo ponovo…",
+        "retry": "Pokušaj ponovo",
+        "nickname": "Nadimak",
+        "nicknameHintUser": "Ostavite prazno da biste koristili svoje ime, {name}.",
+        "nicknameHintGuest": "Izaberite ime koje će drugi videti u chatu.",
+        "enter": "Uđi u chat",
+        "cancel": "Otkaži",
+        "chattingAs": "Pišete kao {name}",
+        "changeNickname": "Promeni nadimak",
+        "room": "Soba",
+        "newRoom": "Nova soba",
+        "roomName": "Naziv sobe",
+        "create": "Napravi",
+        "messages": "Poruke",
+        "message": "Poruka",
+        "send": "Pošalji",
+        "empty": "Još nema poruka. Pozdravite se!",
+        "guest": "gost",
+        "unread": "{count, plural, one {# nepročitana poruka} few {# nepročitane poruke} other {# nepročitanih poruka}}",
+        "errors": {
+            "nicknameRequired": "Unesite nadimak.",
+            "nicknameInvalid": "Koristite najviše 24 slova, broja ili simbola.",
+            "nicknameTaken": "Neko u chatu već koristi ovaj nadimak.",
+            "unauthorized": "Chat nije mogao da potvrdi vašu sesiju. Pokušajte ponovo.",
+            "invalid": "Proverite uneti tekst i pokušajte ponovo.",
+            "tooFast": "Prebrzo šaljete. Sačekajte nekoliko sekundi.",
+            "roomExists": "Soba sa ovim nazivom već postoji.",
+            "roomNotFound": "Ova soba više ne postoji.",
+            "tooManyRooms": "Ima previše soba. Uđite u neku postojeću.",
+            "failed": "Nije uspelo. Pokušajte ponovo."
+        }
     }
 }
