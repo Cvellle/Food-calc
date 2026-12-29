@@ -73,7 +73,9 @@ declare const messages: {
   },
   "CreateMeal": {
     "addItem": "Add item",
-    "createMeal": "Create meal"
+    "createMeal": "Create meal",
+    "created": "{name} was created.",
+    "createError": "The meal could not be created. Please try again."
   },
   "Nested": {
     "description": "This is a nested page.",
@@ -116,6 +118,28 @@ declare const messages: {
     "imageHint": "JPEG, PNG or WebP, up to 4 MB.",
     "uploading": "Uploading image…",
     "uploaded": "Profile image updated.",
+    "details": "Personal details",
+    "name": "Name",
+    "email": "Email",
+    "confirmEmailChange": "Current password (needed to change your email)",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "detailsSaved": "Your details were saved.",
+    "password": "Password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "repeatPassword": "Repeat new password",
+    "passwordHint": "8 to 72 characters.",
+    "passwordMismatch": "The passwords do not match.",
+    "changePassword": "Change password",
+    "passwordChanged": "Your password was changed.",
+    "formErrors": {
+      "invalidInput": "Check the values you entered and try again.",
+      "emailTaken": "This email is already in use.",
+      "wrongPassword": "The current password is incorrect.",
+      "unauthorized": "Your session has expired. Please log in again.",
+      "failed": "Your changes could not be saved. Please try again."
+    },
     "errors": {
       "invalidType": "Choose a valid JPEG, PNG or WebP image.",
       "tooLarge": "The image is larger than 4 MB.",

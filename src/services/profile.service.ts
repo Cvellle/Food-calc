@@ -1,8 +1,17 @@
 import sharp from 'sharp';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import type {CurrentUser} from '@/lib/features/auth/types';
+import type {
+  ProfileDetailsInput,
+  ProfileFormErrorCode
+} from '@/lib/features/profile/types';
 import {deleteAvatar, uploadAvatar} from '@/lib/storage/avatar-storage';
-import {saveProfileImage} from '@/repositories/auth.repository';
+import {
+  findUserByEmail,
+  saveDetails,
+  saveProfileImage
+} from '@/repositories/auth.repository';
+import {isCurrentPassword} from './auth.service';
 
 const AVATAR_SIZE = 256;
 const MAX_INPUT_PIXELS = 50_000_000;
@@ -52,4 +61,21 @@ export async function updateAvatar(
 
   if (user.profile_image) await deleteQuietly(user.profile_image.url);
   return true;
+}
+
+/** Returns an error code, or null when the details were saved. */
+export async function updateDetails(
+  user: CurrentUser,
+  {name, email, currentPassword = ''}: ProfileDetailsInput
+): Promise<ProfileFormErrorCode | null> {
+  // The email is used to log in, so a session alone is not enough to change it
+  if (email !== user.email) {
+    if (!(await isCurrentPassword(user.id, currentPassword))) {
+      return 'wrongPassword';
+    }
+    if (await findUserByEmail(email)) return 'emailTaken';
+  }
+
+  await saveDetails(user.id, {name, email});
+  return null;
 }

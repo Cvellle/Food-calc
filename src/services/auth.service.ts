@@ -8,21 +8,25 @@ import {
 } from '@/lib/auth/jwt';
 import type {LoginInput, RegisterInput} from '@/lib/features/auth/schemas';
 import type {AuthUser, CurrentUser} from '@/lib/features/auth/types';
+import type {ChangePasswordInput} from '@/lib/features/profile/types';
 import {
   clearRefreshToken,
+  findPasswordHash,
   findUserByEmail,
   findUserProfileById,
   hasRefreshToken,
   insertUser,
+  savePassword,
   saveRefreshToken,
   type UserRow
 } from '@/repositories/auth.repository';
 
-export type LoginSession = {
-  user: AuthUser;
+export type SessionTokens = {
   accessToken: string;
   refreshToken: string;
 };
+
+export type LoginSession = SessionTokens & {user: AuthUser};
 
 function toAuthUser({id, name, email, roles}: UserRow): AuthUser {
   return {id, name, email, roles};
@@ -54,6 +58,32 @@ export async function register({
 
   const hashed = await bcrypt.hash(password, 12);
   return toAuthUser(await insertUser({name, email, password: hashed}));
+}
+
+export async function isCurrentPassword(
+  userId: number,
+  password: string
+): Promise<boolean> {
+  const hash = await findPasswordHash(userId);
+  return hash !== undefined && (await bcrypt.compare(password, hash));
+}
+
+/**
+ * Returns new tokens for this session, since the old refresh token stops
+ * working. Returns null when the current password is wrong.
+ */
+export async function changePassword(
+  {id, email}: AuthUser,
+  {currentPassword, newPassword}: ChangePasswordInput
+): Promise<SessionTokens | null> {
+  if (!(await isCurrentPassword(id, currentPassword))) return null;
+
+  const payload = {sub: id, email};
+  const accessToken = signAccessToken(payload);
+  const refreshToken = signRefreshToken(payload);
+  await savePassword(id, await bcrypt.hash(newPassword, 12), refreshToken);
+
+  return {accessToken, refreshToken};
 }
 
 // Keeps an invalid token (null) distinct from a database error (throws)

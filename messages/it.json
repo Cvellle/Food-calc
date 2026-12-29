@@ -70,7 +70,9 @@
     },
     "CreateMeal": {
         "addItem": "Aggiungi un elemento",
-        "createMeal": "Crea il pasto"
+        "createMeal": "Crea il pasto",
+        "created": "{name} è stato creato.",
+        "createError": "Impossibile creare il pasto. Riprova."
     },
     "Nested": {
         "description": "Questa è una pagina annidata.",
@@ -113,6 +115,28 @@
         "imageHint": "JPEG, PNG o WebP, massimo 4 MB.",
         "uploading": "Caricamento dell'immagine…",
         "uploaded": "Immagine del profilo aggiornata.",
+        "details": "Dati personali",
+        "name": "Nome",
+        "email": "Email",
+        "confirmEmailChange": "Password attuale (necessaria per cambiare l'email)",
+        "save": "Salva modifiche",
+        "saving": "Salvataggio…",
+        "detailsSaved": "I tuoi dati sono stati salvati.",
+        "password": "Password",
+        "currentPassword": "Password attuale",
+        "newPassword": "Nuova password",
+        "repeatPassword": "Ripeti la nuova password",
+        "passwordHint": "Da 8 a 72 caratteri.",
+        "passwordMismatch": "Le password non coincidono.",
+        "changePassword": "Cambia password",
+        "passwordChanged": "La tua password è stata cambiata.",
+        "formErrors": {
+            "invalidInput": "Controlla i valori inseriti e riprova.",
+            "emailTaken": "Questa email è già in uso.",
+            "wrongPassword": "La password attuale non è corretta.",
+            "unauthorized": "La sessione è scaduta. Accedi di nuovo.",
+            "failed": "Impossibile salvare le modifiche. Riprova."
+        },
         "errors": {
             "invalidType": "Scegli un'immagine JPEG, PNG o WebP valida.",
             "tooLarge": "L'immagine supera i 4 MB.",

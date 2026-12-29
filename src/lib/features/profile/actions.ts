@@ -1,9 +1,17 @@
 'use server';
 
+import {setAccessToken, setRefreshToken} from '@/lib/auth/cookies';
 import {getRequestUser} from '@/lib/auth/request-user';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
-import {updateAvatar} from '@/services/profile.service';
-import type {UpdateAvatarResult} from './types';
+import {changePassword} from '@/services/auth.service';
+import {updateAvatar, updateDetails} from '@/services/profile.service';
+import {changePasswordSchema, profileDetailsSchema} from './schemas';
+import type {
+  ChangePasswordInput,
+  ProfileDetailsInput,
+  ProfileFormResult,
+  UpdateAvatarResult
+} from './types';
 import {validateAvatar} from './validate-avatar';
 
 export async function updateAvatarAction(
@@ -23,6 +31,46 @@ export async function updateAvatarAction(
     return updated ? {success: true} : {success: false, error: 'invalidType'};
   } catch (err) {
     console.error('[updateAvatarAction]', safeErrorMessage(err));
+    return {success: false, error: 'failed'};
+  }
+}
+
+export async function updateDetailsAction(
+  input: ProfileDetailsInput
+): Promise<ProfileFormResult> {
+  const details = profileDetailsSchema.safeParse(input);
+  if (!details.success) return {success: false, error: 'invalidInput'};
+
+  try {
+    const user = await getRequestUser();
+    if (!user) return {success: false, error: 'unauthorized'};
+
+    const error = await updateDetails(user, details.data);
+    return error ? {success: false, error} : {success: true};
+  } catch (err) {
+    console.error('[updateDetailsAction]', safeErrorMessage(err));
+    return {success: false, error: 'failed'};
+  }
+}
+
+export async function changePasswordAction(
+  input: ChangePasswordInput
+): Promise<ProfileFormResult> {
+  const passwords = changePasswordSchema.safeParse(input);
+  if (!passwords.success) return {success: false, error: 'invalidInput'};
+
+  try {
+    const user = await getRequestUser();
+    if (!user) return {success: false, error: 'unauthorized'};
+
+    const tokens = await changePassword(user, passwords.data);
+    if (!tokens) return {success: false, error: 'wrongPassword'};
+
+    await setAccessToken(tokens.accessToken);
+    await setRefreshToken(tokens.refreshToken);
+    return {success: true};
+  } catch (err) {
+    console.error('[changePasswordAction]', safeErrorMessage(err));
     return {success: false, error: 'failed'};
   }
 }

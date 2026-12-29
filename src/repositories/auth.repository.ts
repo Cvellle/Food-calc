@@ -44,6 +44,35 @@ export async function saveProfileImage(
     .where(eq(users.id, userId));
 }
 
+export async function findPasswordHash(
+  userId: number
+): Promise<string | undefined> {
+  const [user] = await db
+    .select({password: users.password})
+    .from(users)
+    .where(eq(users.id, userId));
+  return user?.password;
+}
+
+export async function saveDetails(
+  userId: number,
+  details: {name: string; email: string}
+): Promise<void> {
+  await db.update(users).set(details).where(eq(users.id, userId));
+}
+
+/** Replacing the refresh token too ends the user's other sessions. */
+export async function savePassword(
+  userId: number,
+  passwordHash: string,
+  refreshToken: string
+): Promise<void> {
+  await db
+    .update(users)
+    .set({password: passwordHash, refresh_token: refreshToken})
+    .where(eq(users.id, userId));
+}
+
 export async function hasRefreshToken(
   userId: number,
   refreshToken: string

@@ -8,6 +8,7 @@ import {
   getTimeZone,
   getTranslations
 } from 'next-intl/server';
+import {Toaster} from 'sonner';
 import {routing} from '@/i18n/routing';
 import Navigation from '../../components/Navigation';
 import {getAccessToken, getRefreshToken} from '@/lib/auth/cookies';
@@ -84,6 +85,7 @@ export default async function LocaleLayout({
             {children}
           </NextIntlClientProvider>
         </div>
+        <Toaster richColors closeButton position="bottom-right" />
       </body>
     </html>
   );

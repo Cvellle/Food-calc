@@ -76,6 +76,12 @@
         "remove": "Ukloni",
         "removeMeal": "Ukloni {name}"
     },
+    "CreateMeal": {
+        "addItem": "Dodaj stavku",
+        "createMeal": "Napravi obrok",
+        "created": "Obrok {name} je napravljen.",
+        "createError": "Obrok nije napravljen. Pokušajte ponovo."
+    },
     "MyMeals": {
         "title": "Moji obroci",
         "date": "Dodaj za datum",
@@ -97,6 +103,28 @@
         "imageHint": "JPEG, PNG ili WebP, do 4 MB.",
         "uploading": "Otpremanje slike…",
         "uploaded": "Profilna slika je ažurirana.",
+        "details": "Lični podaci",
+        "name": "Ime",
+        "email": "Email",
+        "confirmEmailChange": "Trenutna lozinka (potrebna za promenu email adrese)",
+        "save": "Sačuvaj izmene",
+        "saving": "Čuvanje…",
+        "detailsSaved": "Vaši podaci su sačuvani.",
+        "password": "Lozinka",
+        "currentPassword": "Trenutna lozinka",
+        "newPassword": "Nova lozinka",
+        "repeatPassword": "Ponovite novu lozinku",
+        "passwordHint": "Od 8 do 72 znaka.",
+        "passwordMismatch": "Lozinke se ne poklapaju.",
+        "changePassword": "Promeni lozinku",
+        "passwordChanged": "Vaša lozinka je promenjena.",
+        "formErrors": {
+            "invalidInput": "Proverite unete podatke i pokušajte ponovo.",
+            "emailTaken": "Ova email adresa je već u upotrebi.",
+            "wrongPassword": "Trenutna lozinka nije ispravna.",
+            "unauthorized": "Sesija je istekla. Prijavite se ponovo.",
+            "failed": "Izmene nisu sačuvane. Pokušajte ponovo."
+        },
         "errors": {
             "invalidType": "Izaberite ispravnu JPEG, PNG ili WebP sliku.",
             "tooLarge": "Slika je veća od 4 MB.",

@@ -2,6 +2,7 @@
 
 import {useState} from 'react';
 import {useTranslations} from 'next-intl';
+import {toast} from 'sonner';
 import {ItemCombobox} from '@/components/ItemCombobox';
 import {useItems} from '@/lib/features/items/use-items';
 import {useCreateMeal} from '@/lib/features/meals/use-meals';
@@ -18,7 +19,6 @@ export default function CreateMealPage() {
     {itemId: '', quantity: '', measurement: 'grams'}
   ]);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
   const t = useTranslations('CreateMeal');
 
   const {data: selectItems = []} = useItems();
@@ -41,7 +41,6 @@ export default function CreateMealPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setSuccess(null);
 
     if (!name.trim()) {
       setError('Meal name is required');
@@ -63,15 +62,11 @@ export default function CreateMealPage() {
           measurement
         }))
       });
-      setSuccess('Meal successfully created');
+      toast.success(t('created', {name: name.trim()}));
       setName('');
       setItems([{itemId: '', quantity: '', measurement: 'grams'}]);
-    } catch (err) {
-      if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Error creating the meal');
-      }
+    } catch {
+      toast.error(t('createError'));
     }
   }
 
@@ -168,7 +163,6 @@ export default function CreateMealPage() {
         </div>
 
         {error && <p className="text-red-600">{error}</p>}
-        {success && <p className="text-emerald-600">{success}</p>}
 
         <button
           type="submit"
