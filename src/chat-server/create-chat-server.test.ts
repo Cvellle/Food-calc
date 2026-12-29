@@ -15,7 +15,8 @@ import type {
 import {CHAT_PATH} from '@/lib/features/chat/chat-endpoint';
 import {createChatServer, type ChatBackend} from './create-chat-server';
 import {createMemoryStore} from './memory-store';
-import {connectRedis} from './redis';
+import {connectBackend} from './persistent-backend';
+import type {ChatRepository} from './persistent-store';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 
@@ -90,6 +91,26 @@ async function startServer(
   };
 }
 
+/** Stands in for the database, which the servers share. */
+function createFakeRepository(): ChatRepository {
+  const rooms: {id: string; name: string}[] = [];
+  const messages: ChatMessage[] = [];
+  return {
+    findRooms: async () => [...rooms],
+    insertRoom: async (room) => {
+      if (rooms.some(({id}) => id === room.id)) return false;
+      rooms.push(room);
+      return true;
+    },
+    deleteRoomsUnusedSince: async () => {},
+    insertMessage: async (message) => {
+      messages.push(message);
+    },
+    findLatestMessages: async (roomId, limit) =>
+      messages.filter((message) => message.roomId === roomId).slice(-limit)
+  };
+}
+
 const setups: [string, () => Promise<Server[]>][] = [
   [
     'one server with a memory store',
@@ -103,9 +124,10 @@ if (redisUrl) {
       const redis = new Redis(redisUrl);
       await redis.flushdb();
       await redis.quit();
+      const repository = createFakeRepository();
       return Promise.all([
-        startServer(connectRedis(redisUrl)),
-        startServer(connectRedis(redisUrl))
+        startServer(connectBackend(redisUrl, repository)),
+        startServer(connectBackend(redisUrl, repository))
       ]);
     }
   ]);

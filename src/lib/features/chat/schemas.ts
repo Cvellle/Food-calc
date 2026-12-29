@@ -1,5 +1,4 @@
 import {z} from 'zod';
-import type {ChatMessage} from './types';
 
 export const NICKNAME_MAX = 24;
 export const ROOM_NAME_MAX = 30;
@@ -21,14 +20,6 @@ const name = (max: number) =>
 export const nicknameSchema = name(NICKNAME_MAX);
 export const roomNameSchema = name(ROOM_NAME_MAX);
 export const messageSchema = z.string().trim().min(1).max(MESSAGE_MAX);
-
-export const chatMessageSchema: z.ZodType<ChatMessage> = z.object({
-  id: z.string(),
-  roomId: z.string(),
-  sender: z.object({id: z.string(), name: z.string(), isGuest: z.boolean()}),
-  text: z.string(),
-  sentAt: z.number()
-});
 
 export const handshakeSchema = z.object({
   clientId: z.string().regex(/^[0-9a-f]{32}$/),

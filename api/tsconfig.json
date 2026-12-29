@@ -3,7 +3,7 @@
   "compilerOptions": {
     // Vercel compiles this folder file by file. Without a bundler, imports
     // without a file extension only work in CommonJS. For the same reason,
-    // src/chat-server and what it imports can't use the "@/" alias.
+    // src/chat-server and all that it imports can't use the "@/" alias.
     "module": "CommonJS",
     "moduleResolution": "Node10"
   },

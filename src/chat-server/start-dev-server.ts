@@ -1,8 +1,9 @@
 import {createServer} from 'node:http';
+import * as chatRepository from '../repositories/chat.repository';
 import {CHAT_DEV_PORT} from '../lib/features/chat/chat-endpoint';
 import {createChatServer} from './create-chat-server';
 import {createMemoryStore} from './memory-store';
-import {connectRedis} from './redis';
+import {connectBackend} from './persistent-backend';
 
 /** Serves the chat next to `next dev`. Vercel runs api/socket-io.ts instead. */
 export function startDevServer(): void {
@@ -12,7 +13,9 @@ export function startDevServer(): void {
   });
   createChatServer(
     httpServer,
-    redisUrl ? connectRedis(redisUrl) : {store: createMemoryStore()}
+    redisUrl
+      ? connectBackend(redisUrl, chatRepository)
+      : {store: createMemoryStore()}
   );
 
   // The app itself should still run, such as when the port is in use
@@ -21,7 +24,7 @@ export function startDevServer(): void {
   });
   httpServer.listen(CHAT_DEV_PORT, () => {
     console.log(
-      `[chat] listening on port ${CHAT_DEV_PORT}, using ${redisUrl ? 'Redis' : 'memory'}`
+      `[chat] listening on port ${CHAT_DEV_PORT}, using ${redisUrl ? 'Redis and the database' : 'memory'}`
     );
   });
 }

@@ -7,6 +7,7 @@ import {
   type Socket
 } from 'socket.io';
 import {verifyChatToken} from '../lib/auth/chat-token';
+import {safeErrorMessage} from '../lib/db/safe-error-message';
 import {CHAT_PATH} from '../lib/features/chat/chat-endpoint';
 import {
   handshakeSchema,
@@ -53,7 +54,7 @@ export type ChatBackend = {
 };
 
 function logError(err: unknown): void {
-  console.error('[chat]', err instanceof Error ? err.message : err);
+  console.error('[chat]', safeErrorMessage(err));
 }
 
 function isRateLimited(socket: ChatSocket): boolean {
