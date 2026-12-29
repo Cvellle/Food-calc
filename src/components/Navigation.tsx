@@ -58,12 +58,18 @@ export default function Navbar({initialUser}: Props) {
     type: 'link',
     href: '/my-meals'
   };
+  const myProfileItem: NavItem = {
+    label: t('myProfile'),
+    type: 'link',
+    href: '/my-profile'
+  };
   const NAV_ITEMS: NavItem[] = [
     {label: t('home'), type: 'link', href: '/'},
     {label: t('allMeals'), type: 'link', href: '/meals'},
     ...(isAuthenticated ? [myMealsItem] : []),
     {label: t('createMeal'), type: 'link', href: '/meals/create'},
-    {label: t('about'), type: 'link', href: '/about'}
+    {label: t('about'), type: 'link', href: '/about'},
+    ...(isAuthenticated ? [myProfileItem] : [])
   ];
 
   useEffect(() => {

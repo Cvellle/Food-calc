@@ -30,13 +30,15 @@ describe('Navigation first render', () => {
     expect(html).not.toContain('href="/login"');
     expect(html).toContain('href="/my-meals"');
     expect(html).toContain('href="/my-profile"');
+    expect(html).toContain('>myProfile<'); // The menu item, not the avatar link
   });
 
-  it('shows guests the login link but not My meals', () => {
+  it('shows guests the login link but not My meals or My profile', () => {
     const html = firstHtml(null);
 
     expect(html).toContain('href="/login"');
     expect(html).not.toContain('href="/my-meals"');
+    expect(html).not.toContain('href="/my-profile"');
   });
 
   it('shows neither while the user is unknown', () => {
