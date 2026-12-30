@@ -1,259 +1,120 @@
-import {createHash, randomUUID} from 'node:crypto';
+import {randomUUID} from 'node:crypto';
 import type {Server as HttpServer} from 'node:http';
-import {
-  Server,
-  type DefaultEventsMap,
-  type ServerOptions,
-  type Socket
-} from 'socket.io';
-import {verifyChatToken} from '../lib/auth/chat-token';
-import {safeErrorMessage} from '../lib/db/safe-error-message';
+import {Redis} from 'ioredis';
+import {Server} from 'socket.io';
+import {z} from 'zod';
 import {CHAT_PATH} from '../lib/features/chat/chat-endpoint';
 import {
-  handshakeSchema,
-  messageSchema,
-  nicknameSchema,
-  roomNameSchema
-} from '../lib/features/chat/schemas';
-import type {
-  ChatIdentity,
-  ChatMessage,
-  ChatRejection,
-  ChatResult,
-  ClientToServerEvents,
-  ServerToClientEvents
+  HISTORY_SIZE,
+  MESSAGE_MAX,
+  type ChatMessage,
+  type ClientToServerEvents,
+  type ServerToClientEvents
 } from '../lib/features/chat/types';
-import {GENERAL, HEARTBEAT_MS, toKey, type ChatStore} from './chat-store';
 
-const RATE_LIMIT = {actions: 8, perMs: 5000};
+const draftSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  text: z.string().trim().min(1).max(MESSAGE_MAX)
+});
 
-type SocketData = {
-  self: ChatIdentity;
-  roomId: string;
-  recentActions: number[];
-  /** Settles when all earlier work for this socket is done. */
-  queue: Promise<void>;
+type Channel = {
+  getHistory: () => Promise<ChatMessage[]>;
+  publish: (message: ChatMessage) => Promise<void>;
 };
-type ChatServer = Server<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  DefaultEventsMap,
-  SocketData
->;
-type ChatSocket = Socket<
-  ClientToServerEvents,
-  ServerToClientEvents,
-  DefaultEventsMap,
-  SocketData
->;
-
-export type ChatBackend = {
-  store: ChatStore;
-  /** Needed when several servers share the store. */
-  adapter?: ServerOptions['adapter'];
-};
+type OnMessage = (message: ChatMessage) => void;
 
 function logError(err: unknown): void {
-  console.error('[chat]', safeErrorMessage(err));
+  console.error('[chat]', err instanceof Error ? err.message : err);
 }
 
-function isRateLimited(socket: ChatSocket): boolean {
-  const now = Date.now();
-  const recent = socket.data.recentActions.filter(
-    (time) => now - time < RATE_LIMIT.perMs
-  );
-  const isLimited = recent.length >= RATE_LIMIT.actions;
-  if (!isLimited) recent.push(now);
-  socket.data.recentActions = recent;
-  return isLimited;
+/** Enough for a single server. Messages are lost when it stops. */
+function createMemoryChannel(onMessage: OnMessage): Channel {
+  let history: ChatMessage[] = [];
+  return {
+    getHistory: async () => history,
+    publish: async (message) => {
+      history = [...history, message].slice(-HISTORY_SIZE);
+      onMessage(message);
+    }
+  };
 }
 
-/** Runs a socket's work in order, so quick room switches can't overlap. */
-function enqueue(socket: ChatSocket, work: () => Promise<void>): void {
-  socket.data.queue = socket.data.queue.then(work).catch(logError);
+/** Shares messages between all servers that use the same Redis database. */
+function createRedisChannel(
+  url: string,
+  httpServer: HttpServer,
+  onMessage: OnMessage
+): Channel {
+  // Keeps preview deployments apart from production
+  const key = `simple-chat:${process.env.VERCEL_ENV ?? 'local'}`;
+  const redis = new Redis(url);
+  // A subscribed connection can't run other commands
+  const subscriber = redis.duplicate();
+  redis.on('error', logError);
+  subscriber.on('error', logError);
+  subscriber.on('message', (_channel, json) => onMessage(JSON.parse(json)));
+  subscriber.subscribe(key).catch(logError);
+  httpServer.once('close', () => {
+    redis.disconnect();
+    subscriber.disconnect();
+  });
+
+  return {
+    getHistory: async () =>
+      (await redis.lrange(key, 0, -1)).map((json) => JSON.parse(json)),
+    publish: async (message) => {
+      const json = JSON.stringify(message);
+      await redis.rpush(key, json);
+      await redis.ltrim(key, -HISTORY_SIZE, -1);
+      await redis.publish(key, json);
+    }
+  };
 }
 
 export function createChatServer(
   httpServer: HttpServer,
-  {store, adapter}: ChatBackend
-): ChatServer {
-  const io: ChatServer = new Server(httpServer, {
-    path: CHAT_PATH,
-    // Vercel serves the function at this exact path only
-    addTrailingSlash: false,
-    transports: ['websocket'],
-    maxHttpBufferSize: 10_000,
-    serveClient: false,
-    ...(adapter && {adapter})
-  });
-
-  const renewPresence = ({id, data: {self, roomId}}: ChatSocket) =>
-    store.renewPresence({
-      socketId: id,
-      roomId,
-      name: self.name,
-      ownerId: self.id
-    });
-
-  async function broadcastRooms(): Promise<void> {
-    io.emit('rooms', await store.listRooms());
-  }
-
-  async function enterRoom(socket: ChatSocket, roomId: string): Promise<void> {
-    const previousId = socket.data.roomId;
-    if (previousId !== roomId) {
-      await socket.leave(previousId);
-      await store.leaveRoom(previousId, socket.id);
+  redisUrl?: string
+): void {
+  const io = new Server<ClientToServerEvents, ServerToClientEvents>(
+    httpServer,
+    {
+      path: CHAT_PATH,
+      // Vercel serves the function at this exact path only
+      addTrailingSlash: false,
+      transports: ['websocket'],
+      maxHttpBufferSize: 10_000,
+      serveClient: false
     }
-    // Joins before reading the history, so no message falls in between
-    await socket.join(roomId);
-    socket.data.roomId = roomId;
-    await renewPresence(socket);
-    socket.emit('joined', {
-      self: socket.data.self,
-      roomId,
-      messages: await store.getMessages(roomId)
-    });
-    await broadcastRooms();
-  }
-
-  async function authenticate(
-    auth: unknown
-  ): Promise<ChatRejection | Pick<SocketData, 'self' | 'roomId'>> {
-    const handshake = handshakeSchema.safeParse(auth);
-    if (!handshake.success) return 'unauthorized';
-    const {clientId, token, nickname, roomId} = handshake.data;
-
-    let accountName: string | null = null;
-    if (token !== null) {
-      try {
-        accountName = verifyChatToken(token).name;
-      } catch {
-        return 'unauthorized';
-      }
-    }
-
-    // Others only see the hash, so they can't take over this identity
-    const id = createHash('sha256').update(clientId).digest('hex');
-    let name = accountName;
-    if (nickname.trim()) {
-      const parsed = nicknameSchema.safeParse(nickname);
-      if (!parsed.success) return 'nicknameInvalid';
-      if (!(await store.claimName(parsed.data, id))) return 'nicknameTaken';
-      name = parsed.data;
-    }
-    if (name === null) return 'nicknameRequired';
-
-    return {
-      self: {id, name, isGuest: accountName === null},
-      roomId:
-        roomId !== null && (await store.hasRoom(roomId)) ? roomId : GENERAL
-    };
-  }
-
-  io.use((socket, next) => {
-    authenticate(socket.handshake.auth).then(
-      (result) => {
-        if (typeof result === 'string') return next(new Error(result));
-        socket.data = {...result, recentActions: [], queue: Promise.resolve()};
-        next();
-      },
-      (err: unknown) => {
-        logError(err);
-        next(new Error('failed'));
-      }
-    );
-  });
-
-  async function joinRoom(
-    socket: ChatSocket,
-    roomId: unknown
-  ): Promise<ChatResult> {
-    if (typeof roomId !== 'string' || !(await store.hasRoom(roomId))) {
-      return {ok: false, error: 'roomNotFound'};
-    }
-    await enterRoom(socket, roomId);
-    return {ok: true};
-  }
-
-  async function createRoom(
-    socket: ChatSocket,
-    input: unknown
-  ): Promise<ChatResult> {
-    const name = roomNameSchema.safeParse(input);
-    if (!name.success) return {ok: false, error: 'invalid'};
-    const roomId = toKey(name.data);
-    const result = await store.createRoom(roomId, name.data);
-    if (result === 'exists') return {ok: false, error: 'roomExists'};
-    if (result === 'full') return {ok: false, error: 'tooManyRooms'};
-    await enterRoom(socket, roomId);
-    return {ok: true};
-  }
-
-  async function sendMessage(
-    socket: ChatSocket,
-    input: unknown
-  ): Promise<ChatResult> {
-    const text = messageSchema.safeParse(input);
-    if (!text.success) return {ok: false, error: 'invalid'};
-    const {roomId, self} = socket.data;
-    const message: ChatMessage = {
-      id: randomUUID(),
-      roomId,
-      sender: self,
-      text: text.data,
-      sentAt: Date.now()
-    };
-    await store.addMessage(message);
-    io.to(roomId).emit('message', message);
-    return {ok: true};
-  }
+  );
+  const onMessage: OnMessage = (message) => io.emit('messages', [message]);
+  const channel = redisUrl
+    ? createRedisChannel(redisUrl, httpServer, onMessage)
+    : createMemoryChannel(onMessage);
 
   io.on('connection', (socket) => {
-    // Clients can send anything, including a missing or fake acknowledgement
-    const handle =
-      (action: (socket: ChatSocket, input: unknown) => Promise<ChatResult>) =>
-      (input: unknown, ack: unknown): void => {
-        const reply = (result: ChatResult) => {
-          if (typeof ack === 'function') ack(result);
-        };
-        if (isRateLimited(socket)) return reply({ok: false, error: 'tooFast'});
-        enqueue(socket, async () => {
-          try {
-            reply(await action(socket, input));
-          } catch (err) {
-            logError(err);
-            reply({ok: false, error: 'failed'});
-          }
-        });
+    channel
+      .getHistory()
+      .then((history) => socket.emit('messages', history))
+      .catch(logError);
+
+    // Clients can send anything, so neither argument can be trusted
+    socket.on('send', async (input: unknown, ack: unknown) => {
+      const reply = (isSent: boolean) => {
+        if (typeof ack === 'function') ack(isSent);
       };
-
-    socket.on('room:join', handle(joinRoom));
-    socket.on('room:create', handle(createRoom));
-    socket.on('message:send', handle(sendMessage));
-    socket.on('disconnect', () =>
-      enqueue(socket, async () => {
-        await store.leaveRoom(socket.data.roomId, socket.id);
-        await broadcastRooms();
-      })
-    );
-
-    enqueue(socket, () => enterRoom(socket, socket.data.roomId));
+      const draft = draftSchema.safeParse(input);
+      if (!draft.success) return reply(false);
+      try {
+        await channel.publish({
+          ...draft.data,
+          id: randomUUID(),
+          sentAt: Date.now()
+        });
+        reply(true);
+      } catch (err) {
+        logError(err);
+        reply(false);
+      }
+    });
   });
-
-  // Also refreshes the counts after another server stopped without notice
-  const heartbeat = setInterval(async () => {
-    const sockets = [...io.of('/').sockets.values()];
-    if (sockets.length === 0) return;
-    try {
-      await Promise.all(sockets.map(renewPresence));
-      io.local.emit('rooms', await store.listRooms());
-    } catch (err) {
-      logError(err);
-    }
-  }, HEARTBEAT_MS);
-  heartbeat.unref();
-  httpServer.once('close', () => clearInterval(heartbeat));
-
-  return io;
 }

@@ -1,8 +1,6 @@
 import {
   pgTable,
   serial,
-  boolean,
-  uuid,
   integer,
   text,
   decimal,
@@ -106,30 +104,4 @@ export const dailyMeals = pgTable(
     consumed_on: date('consumed_on', {mode: 'string'}).notNull()
   },
   (t) => [index('idx_daily_meals_user_date').on(t.user_id, t.consumed_on)]
-);
-
-export const chatRooms = pgTable('chat_rooms', {
-  // Lowercase name, so that names are unique regardless of case
-  id: text('id').primaryKey(),
-  name: text('name').notNull(),
-  created_at: timestamp('created_at', {withTimezone: true})
-    .notNull()
-    .defaultNow()
-});
-
-export const chatMessages = pgTable(
-  'chat_messages',
-  {
-    id: uuid('id').primaryKey(),
-    room_id: text('room_id')
-      .notNull()
-      .references(() => chatRooms.id, {onDelete: 'cascade'}),
-    // Public id of the browser, since guests chat without an account
-    sender_id: text('sender_id').notNull(),
-    sender_name: text('sender_name').notNull(),
-    is_guest: boolean('is_guest').notNull(),
-    text: text('text').notNull(),
-    sent_at: timestamp('sent_at', {withTimezone: true}).notNull()
-  },
-  (t) => [index('idx_chat_messages_room_sent').on(t.room_id, t.sent_at)]
 );

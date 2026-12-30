@@ -197,38 +197,11 @@
   },
   "Chat": {
     "title": "Chat",
-    "close": "Close chat",
     "connecting": "Connecting…",
-    "unavailable": "The chat is unavailable right now. Trying again…",
-    "retry": "Try again",
-    "nickname": "Nickname",
-    "nicknameHintUser": "Leave empty to use your name, {name}.",
-    "nicknameHintGuest": "Choose a name that others in the chat will see.",
-    "enter": "Enter chat",
-    "cancel": "Cancel",
-    "chattingAs": "Chatting as {name}",
-    "changeNickname": "Change nickname",
-    "room": "Room",
-    "newRoom": "New room",
-    "roomName": "Room name",
-    "create": "Create",
     "messages": "Messages",
     "message": "Message",
     "send": "Send",
-    "empty": "No messages yet. Say hello!",
-    "guest": "guest",
-    "unread": "{count, plural, one {# unread message} other {# unread messages}}",
-    "errors": {
-      "nicknameRequired": "Enter a nickname.",
-      "nicknameInvalid": "Use up to 24 letters, numbers or symbols.",
-      "nicknameTaken": "Someone in the chat is already using this nickname.",
-      "unauthorized": "The chat could not verify your session. Please try again.",
-      "invalid": "Check the text you entered and try again.",
-      "tooFast": "You're going too fast. Wait a few seconds.",
-      "roomExists": "A room with this name already exists.",
-      "roomNotFound": "This room no longer exists.",
-      "tooManyRooms": "There are too many rooms. Join an existing one.",
-      "failed": "That didn't work. Please try again."
-    }
+    "guest": "Guest",
+    "failed": "The message could not be sent. Please try again."
   }
 }
