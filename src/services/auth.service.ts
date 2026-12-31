@@ -7,11 +7,13 @@ import {
   verifyRefreshToken,
   type TokenPayload
 } from '@/lib/auth/jwt';
+import {sendWelcomeEmail} from '@/lib/email/send-welcome-email';
 import type {LoginInput, RegisterInput} from '@/lib/features/auth/schemas';
 import type {AuthUser, CurrentUser} from '@/lib/features/auth/types';
 import type {ChangePasswordInput} from '@/lib/features/profile/types';
 import {
   clearRefreshToken,
+  confirmUser,
   findPasswordHash,
   findUserByEmail,
   findUserProfileById,
@@ -45,13 +47,22 @@ async function startSession(user: UserRow): Promise<LoginSession> {
   return {user: toAuthUser(user), accessToken, refreshToken};
 }
 
-/** Returns null when the credentials are wrong. */
+/**
+ * Returns null when the credentials are wrong. The first login must use the
+ * link from the welcome email, which confirms the account.
+ */
 export async function login({
   email,
-  password
-}: LoginInput): Promise<LoginSession | null> {
+  password,
+  confirmToken
+}: LoginInput): Promise<LoginSession | 'unconfirmed' | null> {
   const user = await findUserByEmail(email);
   if (!user || !(await bcrypt.compare(password, user.password))) return null;
+
+  if (user.confirm_token) {
+    if (confirmToken !== user.confirm_token) return 'unconfirmed';
+    await confirmUser(user.id);
+  }
   return startSession(user);
 }
 
@@ -69,15 +80,30 @@ export async function loginAsTestUser(): Promise<LoginSession> {
 }
 
 /** Returns null when the email is already registered. */
-export async function register({
-  name,
-  email,
-  password
-}: RegisterInput): Promise<AuthUser | null> {
+export async function register(
+  {name, email, password}: RegisterInput,
+  siteUrl: string
+): Promise<AuthUser | null> {
   if (await findUserByEmail(email)) return null;
 
   const hashed = await bcrypt.hash(password, 12);
-  return toAuthUser(await insertUser({name, email, password: hashed}));
+  const confirmToken = randomBytes(32).toString('hex');
+
+  // Sent before saving, so a failed email doesn't leave an account that can't
+  // be confirmed. The user can simply register again.
+  await sendWelcomeEmail({
+    name,
+    email,
+    confirmUrl: `${siteUrl}/login?confirm=${confirmToken}`
+  });
+  return toAuthUser(
+    await insertUser({
+      name,
+      email,
+      password: hashed,
+      confirm_token: confirmToken
+    })
+  );
 }
 
 export async function isCurrentPassword(

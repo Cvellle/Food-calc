@@ -40,17 +40,17 @@ Avoid putting all application logic into global components or hooks.
 
 ## API integration
 
-Use RTK Query for server-state management.
+Use TanStack Query for server-state management.
 
-Keep API endpoint definitions organized.
+Keep request functions, query keys and hooks organized by feature.
 
 Use typed request and response structures.
 
-Avoid duplicating API data in separate Redux slices.
+Avoid copying API data into local state or Context.
 
 ## State management
 
-Use RTK Query for server state.
+Use TanStack Query for server state.
 
 Use React local state for component-specific state.
 

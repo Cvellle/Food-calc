@@ -80,6 +80,7 @@ describe('updateDetailsAction', () => {
       id: 6,
       password: hash,
       refresh_token: null,
+      confirm_token: null,
       created_at: null
     });
     expect(

@@ -2,21 +2,18 @@
 
 ## General
 
-Use RTK Query as the primary solution for server-state management.
+Use TanStack Query as the primary solution for server-state management.
 
 Do not introduce:
 
-- Traditional Redux state management.
-- Redux slices for application state.
-- Zustand.
-- TanStack Query.
 - Additional state-management libraries.
+- Additional server-state libraries.
 
 Do not introduce a separate global state solution unless explicitly required.
 
-## RTK Query
+## TanStack Query
 
-Use RTK Query for server data:
+Use TanStack Query for server data:
 
 - Fetching API data.
 - Caching API responses.
@@ -27,29 +24,30 @@ Use RTK Query for server data:
 - Refetching.
 - Optimistic updates when appropriate.
 
-Use RTK Query's generated hooks in React components.
+Use the feature hooks in React components instead of calling `useQuery` directly.
 
 Examples:
 
-- `useGetMealsQuery()`
-- `useGetMealByIdQuery(id)`
-- `useCreateMealMutation()`
-- `useUpdateMealMutation()`
+- `useMeals()`
+- `useMealById(id)`
+- `useCreateMeal()`
+- `useUpdateMeal(mealId)`
 
 Follow the existing API service structure.
 
 ## API caching
 
-Use RTK Query's built-in caching.
+Use TanStack Query's built-in caching.
 
 Configure where appropriate:
 
-- `keepUnusedDataFor`
-- `refetchOnMountOrArgChange`
-- `refetchOnFocus`
+- `staleTime`
+- `gcTime`
+- `refetchOnMount`
+- `refetchOnWindowFocus`
 - `refetchOnReconnect`
-- `providesTags`
-- `invalidatesTags`
+- `queryKey`
+- `invalidateQueries`
 
 Avoid unnecessary API requests.
 
@@ -102,7 +100,7 @@ Do not introduce Context unnecessarily.
 
 Use local component state or the existing form library.
 
-Keep temporary form values separate from RTK Query server data.
+Keep temporary form values separate from TanStack Query server data.
 
 Handle:
 
@@ -121,7 +119,7 @@ Server state:
 - Ingredients.
 - Nutrient information returned by the API.
 
-Use RTK Query.
+Use TanStack Query.
 
 Local UI state:
 
@@ -142,8 +140,8 @@ Calculate from existing data instead of duplicating state.
 
 ## Rules
 
-- Do not duplicate RTK Query cache data.
+- Do not duplicate TanStack Query cache data.
 - Do not introduce another server-state library.
 - Prefer simple React state for local interactions.
-- Preserve the existing RTK Query implementation.
+- Preserve the existing TanStack Query implementation.
 - Inspect existing code before changing state-management architecture.

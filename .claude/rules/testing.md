@@ -34,12 +34,12 @@ Test:
 
 Use React Testing Library.
 
-## RTK Query tests
+## TanStack Query tests
 
 Test:
 
-- Query endpoints.
-- Mutation endpoints.
+- Query hooks.
+- Mutation hooks.
 - Loading states.
 - Error states.
 - Successful responses.
@@ -47,17 +47,6 @@ Test:
 - Refetching behavior.
 
 Use mocked API responses where appropriate.
-
-## Redux tests
-
-Test:
-
-- Store configuration.
-- RTK Query reducer registration.
-- RTK Query middleware registration.
-- Custom reducers and selectors when present.
-
-Avoid testing implementation details unnecessarily.
 
 ## End-to-end tests
 

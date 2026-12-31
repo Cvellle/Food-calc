@@ -87,6 +87,8 @@ export const users = pgTable('users', {
   password: text('password').notNull(),
   roles: jsonb('roles').$type<Record<string, number>>().default({'User': 2001}),
   refresh_token: text('refresh_token'),
+  // Sent in the welcome email. Null once the account is confirmed.
+  confirm_token: text('confirm_token'),
   profile_image: jsonb('profile_image'),
   created_at: timestamp('created_at', {withTimezone: true, precision: 6}).defaultNow()
 });

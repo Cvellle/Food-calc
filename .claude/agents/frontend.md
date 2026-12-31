@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Implements and maintains the Food Calc frontend using Next.js, React, TypeScript, RTK Query, and Tailwind CSS.
+description: Implements and maintains the Food Calc frontend using Next.js, React, TypeScript, TanStack Query, and Tailwind CSS.
 ---
 
 # Frontend Agent
@@ -15,8 +15,7 @@ Technology:
 - React 19
 - TypeScript
 - Tailwind CSS v4
-- Redux Toolkit
-- RTK Query
+- TanStack Query
 - next-intl
 
 ## Architecture
@@ -32,7 +31,6 @@ Main folders:
 - `i18n/`
 - `lib/`
 - `services/`
-- `store/`
 - `types/`
 
 Follow existing project conventions.
@@ -61,7 +59,7 @@ Do not introduce unnecessary abstractions.
 
 ## State management
 
-Use RTK Query for server state.
+Use TanStack Query for server state.
 
 Use it for:
 
@@ -77,24 +75,22 @@ Use React useState or useReducer for local component state.
 
 Use Context only when appropriate.
 
-Do not introduce TanStack Query or Zustand.
+Do not introduce another state-management library.
 
-Avoid duplicating RTK Query data in traditional Redux slices.
+## TanStack Query
 
-## RTK Query
-
-- Client data fetching stays in RTK Query. Its endpoints call /api/... routes.
-- Don't replace RTK Query hooks with manual fetch calls.
-- Keep existing cache tags, invalidation and cache settings.
-- Don't copy RTK Query data into Redux slices.
+- Client data fetching stays in TanStack Query. Queries call /api/... routes.
+- Don't replace TanStack Query hooks with manual fetch calls.
+- Keep existing query keys, invalidation and cache settings.
+- Don't copy TanStack Query data into local state or Context.
 
 ## API integration
 
 - Keep API request logic separate from components.
-- Use RTK Query endpoints.
+- Use TanStack Query hooks.
 - Define request and response types.
 - Handle loading and error states.
-- Use cache tags where appropriate.
+- Use query keys for cache invalidation.
 - Keep API configuration centralized.
 
 Do not reimplement backend business logic in the frontend.

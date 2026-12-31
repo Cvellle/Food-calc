@@ -86,9 +86,14 @@ export async function insertUser(values: {
   name: string;
   email: string;
   password: string;
+  confirm_token?: string;
 }): Promise<UserRow> {
   const [user] = await db.insert(users).values(values).returning();
   return user;
+}
+
+export async function confirmUser(userId: number): Promise<void> {
+  await db.update(users).set({confirm_token: null}).where(eq(users.id, userId));
 }
 
 export async function saveRefreshToken(

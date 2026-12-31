@@ -2,9 +2,11 @@
 import bcrypt from 'bcryptjs';
 import {DrizzleQueryError} from 'drizzle-orm/errors';
 import {NextRequest} from 'next/server';
+import {sendWelcomeEmail} from '@/lib/email/send-welcome-email';
 import {isRateLimited} from '@/lib/rate-limit';
 import * as repository from '@/repositories/auth.repository';
 
+jest.mock('@/lib/email/send-welcome-email');
 jest.mock('@/lib/rate-limit');
 jest.mock('@/repositories/auth.repository');
 
@@ -29,6 +31,7 @@ const user = {
   password: bcrypt.hashSync('secret', 4),
   roles: {User: 2001},
   refresh_token: null,
+  confirm_token: null,
   profile_image: null,
   created_at: null
 };
@@ -150,6 +153,32 @@ describe('auth routes', () => {
     expect(mockJar.has('refreshToken')).toBe(true);
   });
 
+  it('logs in to a new account only with the emailed token', async () => {
+    const login = (confirmToken?: string) =>
+      routes.login(post({...credentials, confirmToken}));
+    mocked.findUserByEmail.mockResolvedValue({...user, confirm_token: 'abc'});
+
+    expect((await login()).status).toBe(403);
+    expect((await login('wrong')).status).toBe(403);
+    expect(mocked.confirmUser).not.toHaveBeenCalled();
+    expect(mockJar.size).toBe(0);
+
+    expect((await login('abc')).status).toBe(200);
+    expect(mocked.confirmUser).toHaveBeenCalledWith(user.id);
+  });
+
+  it('does not save the user when the welcome email fails', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    mocked.findUserByEmail.mockResolvedValue(undefined);
+    jest.mocked(sendWelcomeEmail).mockRejectedValue(new Error('smtp down'));
+
+    const res = await routes.register(post({...credentials, name: 'Test'}));
+
+    expect(res.status).toBe(500);
+    expect(mocked.insertUser).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it('registers a new user with a hashed password', async () => {
     mocked.findUserByEmail.mockResolvedValue(undefined);
     mocked.insertUser.mockResolvedValue(user);
@@ -159,6 +188,12 @@ describe('auth routes', () => {
     expect(res.status).toBe(201);
     const saved = mocked.insertUser.mock.calls[0][0];
     expect(bcrypt.compareSync('secret', saved.password)).toBe(true);
+    expect(saved.confirm_token).toBeTruthy();
+    expect(sendWelcomeEmail).toHaveBeenCalledWith({
+      name: 'Test',
+      email: user.email,
+      confirmUrl: `http://localhost/login?confirm=${saved.confirm_token}`
+    });
     expect(await res.text()).not.toContain(user.password);
   });
 

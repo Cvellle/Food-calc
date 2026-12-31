@@ -19,8 +19,7 @@ Users can:
 - React 19
 - TypeScript
 - Tailwind CSS v4
-- Redux Toolkit
-- RTK Query
+- TanStack Query
 - next-intl
 - MDX
 - Jest / React Testing Library
@@ -39,7 +38,6 @@ Organize application code into appropriate folders:
 - `i18n/`
 - `lib/`
 - `services/`
-- `store/`
 - `types/`
 
 Follow existing project conventions.
@@ -58,9 +56,9 @@ Do not introduce unnecessary architectural changes.
 
 ## State management
 
-Use RTK Query for server state.
+Use TanStack Query for server state.
 
-RTK Query is responsible for:
+TanStack Query is responsible for:
 
 - API requests.
 - Server-state caching.
@@ -70,25 +68,21 @@ RTK Query is responsible for:
 - Cache invalidation.
 - Refetching.
 
-Use Redux Toolkit's store to register the RTK Query API reducer and middleware.
+Do not introduce another state-management library.
 
-Do not introduce TanStack Query or Zustand.
-
-Do not duplicate RTK Query data in separate Redux slices.
+Do not copy TanStack Query data into local state or Context.
 
 Use React useState or useReducer for local component state.
 
 Use React Context only when shared client-side state genuinely requires it.
 
-Do not introduce traditional Redux slices unless there is a clear requirement for client-owned global state.
-
 ## API integration
 
 - Keep API request logic separate from UI components.
-- Use RTK Query endpoints.
+- Use TanStack Query hooks.
 - Define request and response types.
 - Handle loading, success, empty, and error states.
-- Use tags for cache invalidation where appropriate.
+- Use query keys for cache invalidation where appropriate.
 - Keep API configuration centralized.
 - Never expose private API credentials.
 
@@ -138,7 +132,7 @@ Test:
 
 - Components.
 - Hooks.
-- RTK Query endpoints.
+- TanStack Query hooks.
 - User interactions.
 - Loading and error states.
 - Important user workflows.

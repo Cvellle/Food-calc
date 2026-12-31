@@ -33,7 +33,7 @@ export async function POST(
   }
 
   try {
-    const user = await register(body.data);
+    const user = await register(body.data, req.nextUrl.origin);
     if (!user) {
       return NextResponse.json(
         {success: false, error: 'Email already registered'},

@@ -141,7 +141,7 @@
     "text": "Log in with one click to create meals and track your days. The account is shared with other visitors, so don't add anything private.",
     "login": "Log in as test user",
     "loggingIn": "Logging in…",
-    "dontShowAgain": "Don't show again for 5 minutes",
+    "dontShowAgain": "Don't show again",
     "close": "Close",
     "error": "The login failed. Please try again."
   },

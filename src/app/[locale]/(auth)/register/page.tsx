@@ -1,7 +1,6 @@
 'use client';
 
 import {useState} from 'react';
-import {useRouter} from 'next/navigation';
 import {AuthCard} from '@/components/AuthCard';
 import {Input} from '@/components/Input';
 import {Button} from '@/components/Button';
@@ -9,7 +8,6 @@ import Link from 'next/link';
 import {useRegister} from '@/lib/features/auth/use-auth';
 
 export default function RegisterPage() {
-  const router = useRouter();
   const registerMutation = useRegister();
   const loading = registerMutation.isPending;
   const [error, setError] = useState('');
@@ -33,7 +31,6 @@ export default function RegisterPage() {
       }
 
       setSuccess(true);
-      setTimeout(() => router.push('/login'), 2000);
     } catch {
       setError('Unexpected error. Please try again.');
     }
@@ -88,7 +85,7 @@ export default function RegisterPage() {
           </div>
           <h3 className="text-xl font-bold text-stone-800">Account created!</h3>
           <p className="text-stone-500 text-sm">
-            You are being redirected to login page...
+            Check your email for the link to confirm it.
           </p>
         </div>
       )}

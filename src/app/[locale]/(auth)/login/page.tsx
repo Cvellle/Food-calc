@@ -19,9 +19,11 @@ export default function LoginPage() {
     setError('');
 
     const form = new FormData(e.currentTarget);
+    const params = new URLSearchParams(window.location.search);
     const result = await loginMutation.mutateAsync({
       email: form.get('email') as string,
-      password: form.get('password') as string
+      password: form.get('password') as string,
+      confirmToken: params.get('confirm') ?? undefined
     });
 
     if (!result.success) {

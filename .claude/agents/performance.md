@@ -14,8 +14,7 @@ Technology:
 - Next.js 16
 - React 19
 - TypeScript
-- Redux Toolkit
-- RTK Query
+- TanStack Query
 - Tailwind CSS v4
 
 ## Rendering optimization
@@ -30,7 +29,7 @@ Technology:
 
 ## Data fetching
 
-Use RTK Query for client-side server state.
+Use TanStack Query for client-side server state.
 
 Optimize:
 
@@ -43,14 +42,15 @@ Optimize:
 
 Use appropriate:
 
-- keepUnusedDataFor
-- refetchOnMountOrArgChange
-- refetchOnFocus
+- staleTime
+- gcTime
+- refetchOnMount
+- refetchOnWindowFocus
 - refetchOnReconnect
 
 Do not disable caching without a reason.
 
-Avoid manually duplicating RTK Query cache data in Redux slices.
+Avoid copying TanStack Query cache data into local state or Context.
 
 ## Bundle optimization
 

@@ -26,7 +26,7 @@ Use existing validation libraries and project conventions.
 - Handle null and undefined explicitly.
 - Avoid duplicated type definitions.
 
-## RTK Query
+## TanStack Query
 
 Define explicit types for:
 
@@ -35,7 +35,7 @@ Define explicit types for:
 - Mutation arguments.
 - Mutation responses.
 
-Prefer typed endpoints.
+Prefer typed request functions, so hooks infer their types.
 
 Avoid untyped API responses.
 

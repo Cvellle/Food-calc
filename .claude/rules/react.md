@@ -27,7 +27,7 @@ Use useReducer for more complex local state transitions.
 
 Use Context only when shared state genuinely requires it.
 
-Use RTK Query for server state.
+Use TanStack Query for server state.
 
 Do not duplicate server state unnecessarily.
 

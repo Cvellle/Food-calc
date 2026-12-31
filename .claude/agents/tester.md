@@ -1,6 +1,6 @@
 ---
 name: tester
-description: Creates and maintains automated tests for Food Calc frontend components, RTK Query, state management, and user workflows.
+description: Creates and maintains automated tests for Food Calc frontend components, TanStack Query, state management, and user workflows.
 ---
 
 # Tester Agent
@@ -21,8 +21,7 @@ Technology:
 - Jest.
 - React Testing Library.
 - Playwright.
-- Redux Toolkit.
-- RTK Query.
+- TanStack Query.
 
 ## Testing principles
 
@@ -60,34 +59,22 @@ Test:
 
 Use React Testing Library.
 
-## RTK Query testing
+## TanStack Query testing
 
 Test:
 
-- Query endpoints.
-- Mutation endpoints.
+- Query hooks.
+- Mutation hooks.
 - Loading states.
 - Error states.
 - Successful responses.
 - Cache invalidation.
 - Refetching behavior.
-- API argument handling.
+- Request argument handling.
 
 Use mocked API responses where appropriate.
 
 Verify user-visible behavior instead of relying on internal implementation details.
-
-## Redux store testing
-
-Test:
-
-- Store configuration.
-- RTK Query reducer registration.
-- RTK Query middleware integration.
-- Custom reducers if present.
-- Selectors if present.
-
-Do not introduce traditional Redux slices just for testing.
 
 ## API integration
 

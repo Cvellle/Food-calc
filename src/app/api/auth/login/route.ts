@@ -42,6 +42,16 @@ export async function POST(
       );
     }
 
+    if (session === 'unconfirmed') {
+      return NextResponse.json(
+        {
+          success: false,
+          error: 'Please confirm your account with the link we emailed you.'
+        },
+        {status: 403}
+      );
+    }
+
     await setAccessToken(session.accessToken);
     await setRefreshToken(session.refreshToken);
     return NextResponse.json({success: true, user: session.user});
