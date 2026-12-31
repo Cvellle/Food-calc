@@ -197,11 +197,7 @@
     },
     "Chat": {
         "title": "Chat",
-        "connecting": "Connessione…",
-        "messages": "Messaggi",
         "message": "Messaggio",
-        "send": "Invia",
-        "guest": "Ospite",
-        "failed": "Impossibile inviare il messaggio. Riprova."
+        "send": "Invia"
     }
 }

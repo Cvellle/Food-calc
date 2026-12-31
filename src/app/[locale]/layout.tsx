@@ -18,10 +18,6 @@ import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import type {CurrentUser} from '@/lib/features/auth/types';
 import {getSessionUser} from '@/services/auth.service';
 
-// Deployments need Redis to share the chat between function instances
-const isChatEnabled =
-  process.env.NODE_ENV === 'development' || !!process.env.REDIS_URL;
-
 const inter = Inter({subsets: ['latin']});
 
 export async function generateMetadata(
@@ -90,7 +86,7 @@ export default async function LocaleLayout({
             <Navigation initialUser={initialUser} />
             {children}
             <TestLoginDialog />
-            {isChatEnabled && <ChatWidget />}
+            <ChatWidget />
           </NextIntlClientProvider>
         </div>
         {/* Raised to keep toasts above the chat button */}

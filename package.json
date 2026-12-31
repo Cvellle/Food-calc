@@ -9,7 +9,7 @@
     ]
   },
   "scripts": {
-    "dev": "next dev",
+    "dev": "node chat-server.mjs & next dev",
     "db:push": "node --env-file=.env.local -e \"require('child_process').execFileSync('npx',['drizzle-kit','push'],{stdio:'inherit'})\"",
     "db:pull": "node --env-file=.env.local -e \"require('child_process').execFileSync('npx',['drizzle-kit','introspect'],{stdio:'inherit'})\"",
     "db:generate": "npx drizzle-kit generate",

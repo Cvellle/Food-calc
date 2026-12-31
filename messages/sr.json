@@ -185,11 +185,7 @@
     },
     "Chat": {
         "title": "Chat",
-        "connecting": "Povezivanje…",
-        "messages": "Poruke",
         "message": "Poruka",
-        "send": "Pošalji",
-        "guest": "Gost",
-        "failed": "Poruka nije poslata. Pokušajte ponovo."
+        "send": "Pošalji"
     }
 }

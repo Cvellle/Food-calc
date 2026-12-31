@@ -200,12 +200,8 @@ declare const messages: {
   },
   "Chat": {
     "title": "Chat",
-    "connecting": "Connecting…",
-    "messages": "Messages",
     "message": "Message",
-    "send": "Send",
-    "guest": "Guest",
-    "failed": "The message could not be sent. Please try again."
+    "send": "Send"
   }
 };
 export default messages;
