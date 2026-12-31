@@ -200,6 +200,7 @@ declare const messages: {
   },
   "Chat": {
     "title": "Chat",
+    "guest": "Guest",
     "message": "Message",
     "send": "Send"
   }

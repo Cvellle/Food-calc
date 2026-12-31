@@ -86,7 +86,7 @@ export default async function LocaleLayout({
             <Navigation initialUser={initialUser} />
             {children}
             <TestLoginDialog />
-            <ChatWidget />
+            <ChatWidget initialUser={initialUser} />
           </NextIntlClientProvider>
         </div>
         {/* Raised to keep toasts above the chat button */}

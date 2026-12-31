@@ -197,6 +197,7 @@
     },
     "Chat": {
         "title": "Chat",
+        "guest": "Ospite",
         "message": "Messaggio",
         "send": "Invia"
     }

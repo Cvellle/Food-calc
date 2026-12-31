@@ -7,6 +7,13 @@ const io = new Server(3002, {
   transports: ['websocket']
 });
 
+// The last 50 messages, lost on restart
+let history = [];
+
 io.on('connection', (socket) => {
-  socket.on('message', (text) => io.emit('message', text));
+  socket.emit('history', history);
+  socket.on('message', (message) => {
+    history = [...history, message].slice(-50);
+    io.emit('message', message);
+  });
 });

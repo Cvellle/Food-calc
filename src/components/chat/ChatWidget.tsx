@@ -5,14 +5,28 @@ import {useTranslations} from 'next-intl';
 import {MessageCircle} from 'lucide-react';
 import {io, type Socket} from 'socket.io-client';
 import {Input} from '@/components/Input';
+import type {CurrentUser} from '@/lib/features/auth/types';
+import {useCurrentUser} from '@/lib/features/auth/use-auth';
 
 const CHAT_URL =
   process.env.NODE_ENV === 'development' ? 'http://localhost:3002' : '/';
 
-export function ChatWidget() {
+type ChatMessage = {
+  /** Empty for guests, so each reader sees "Guest" in their own language. */
+  name: string;
+  text: string;
+};
+
+type Props = {
+  /** Undefined when the server could not determine the user. */
+  initialUser?: CurrentUser | null;
+};
+
+export function ChatWidget({initialUser}: Props) {
   const t = useTranslations('Chat');
+  const {data: currentUser} = useCurrentUser(initialUser);
   const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState('');
   const socketRef = useRef<Socket | null>(null);
 
@@ -24,7 +38,9 @@ export function ChatWidget() {
       transports: ['websocket']
     });
     socketRef.current = socket;
-    socket.on('message', (message: string) =>
+    // Replaces the list, so reconnecting does not repeat messages
+    socket.on('history', (history: ChatMessage[]) => setMessages(history));
+    socket.on('message', (message: ChatMessage) =>
       setMessages((current) => [...current, message])
     );
     return () => {
@@ -35,7 +51,10 @@ export function ChatWidget() {
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (!text.trim()) return;
-    socketRef.current?.emit('message', text);
+    socketRef.current?.emit('message', {
+      name: currentUser?.name.slice(0, 100) ?? '',
+      text
+    });
     setText('');
   }
 
@@ -52,7 +71,12 @@ export function ChatWidget() {
             className="mb-3 flex-1 overflow-y-auto wrap-anywhere"
           >
             {messages.map((message, index) => (
-              <li key={index}>{message}</li>
+              <li key={index}>
+                <span className="font-semibold">
+                  {message.name || t('guest')}:
+                </span>{' '}
+                {message.text}
+              </li>
             ))}
           </ul>
           <form onSubmit={handleSubmit} className="flex gap-2">
