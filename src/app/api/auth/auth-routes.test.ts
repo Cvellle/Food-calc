@@ -2,8 +2,10 @@
 import bcrypt from 'bcryptjs';
 import {DrizzleQueryError} from 'drizzle-orm/errors';
 import {NextRequest} from 'next/server';
+import {isRateLimited} from '@/lib/rate-limit';
 import * as repository from '@/repositories/auth.repository';
 
+jest.mock('@/lib/rate-limit');
 jest.mock('@/repositories/auth.repository');
 
 type StoredCookie = {value: string; options: Record<string, unknown>};
@@ -107,6 +109,18 @@ describe('auth routes', () => {
       );
 
       expect(res.status).toBe(403);
+    }
+  );
+
+  it.each(['login', 'testLogin', 'register'] as const)(
+    'rejects %s after too many attempts',
+    async (name) => {
+      jest.mocked(isRateLimited).mockResolvedValue(true);
+
+      const res = await routes[name](post({...credentials, name: 'Test'}));
+
+      expect(res.status).toBe(429);
+      expect(mocked.findUserByEmail).not.toHaveBeenCalled();
     }
   );
 

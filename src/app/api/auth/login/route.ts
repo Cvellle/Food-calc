@@ -4,6 +4,7 @@ import {isSameOrigin} from '@/lib/auth/is-same-origin';
 import {safeErrorMessage} from '@/lib/db/safe-error-message';
 import {loginSchema} from '@/lib/features/auth/schemas';
 import type {AuthResult} from '@/lib/features/auth/types';
+import {isRateLimited} from '@/lib/rate-limit';
 import {login} from '@/services/auth.service';
 
 export async function POST(
@@ -13,6 +14,14 @@ export async function POST(
     return NextResponse.json(
       {success: false, error: 'Forbidden'},
       {status: 403}
+    );
+  }
+
+  // Too many tries from this visitor: stop before any password or database work
+  if (await isRateLimited(req, 'login')) {
+    return NextResponse.json(
+      {success: false, error: 'Too many attempts. Try again in a minute.'},
+      {status: 429} // 429 means "Too Many Requests"
     );
   }
 
